@@ -1,0 +1,1 @@
+Déposez ici la vidéo de la page de vente (format MP4), puis indiquez son nom dans config.js.

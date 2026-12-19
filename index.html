@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sacs de Conservation Fraîcheur Réutilisables</title>
+<meta name="description" content="Sacs de conservation fraîcheur réutilisables. Livraison gratuite à Abidjan, paiement à la livraison.">
+<meta property="og:title" content="Sacs de Conservation Fraîcheur Réutilisables">
+<meta property="og:image" content="img/p1.jpg">
+<script src="config.js"></script>
+<style>
+:root{--navy:#17214d;--txt:#2a3254;--muted:#6b7395;--line:#e2e6f0;--bg:#eef1f8;--sel:#2f6fd0;--selbg:#e4f0ff;--green:#1fa345}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55}
+h1,h2,h3{color:var(--navy);line-height:1.2;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+p{margin:0 0 12px}
+img{display:block;max-width:100%}
+.wrap{max-width:620px;margin:0 auto;padding:0 18px}
+.card{background:#fff;border-radius:16px;padding:18px}
+.bar{background:var(--navy);color:#fff;text-align:center;font-size:13.5px;font-weight:600;padding:9px 18px}
+.video{margin:16px 0 0;border-radius:14px;overflow:hidden;background:#000}
+.video video,.video iframe{display:block;width:100%;aspect-ratio:9/16;max-height:78vh;border:0;background:#000}
+.video iframe.yt{aspect-ratio:16/9}
+.gal{position:relative;margin:16px 0 10px}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:14px;background:#fff;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slides>figure{margin:0;min-width:100%;flex:0 0 100%;scroll-snap-align:center}
+.slides img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+.nav{position:absolute;top:calc(50% - 40px);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--navy);font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 1px 6px rgba(23,33,77,.18)}
+.nav.p{left:8px}.nav.n{right:8px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.thumbs::-webkit-scrollbar{display:none}
+.thumbs button{flex:0 0 62px;width:62px;height:62px;padding:0;border:2px solid transparent;border-radius:9px;overflow:hidden;background:#fff;cursor:pointer}
+.thumbs button[aria-current="true"]{border-color:var(--sel)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.head{padding:6px 0 16px}
+.bigprice{font-size:30px;font-weight:800;color:var(--navy);margin:4px 0 0}
+.sub{color:var(--muted);font-size:15px;margin:6px 0 0}
+.offer{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;cursor:pointer;background:#fff;position:relative}
+.offer.on{border:2px solid var(--sel);background:var(--selbg);padding:11px}
+.offer input{position:absolute;opacity:0;pointer-events:none}
+.offer img{width:74px;height:74px;flex:0 0 74px;border-radius:8px;object-fit:cover}
+.olab{flex:1;font-size:16.5px;font-weight:600;color:var(--navy);line-height:1.3}
+.olab span{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:3px}
+.opri{font-size:17px;font-weight:800;color:var(--navy);white-space:nowrap}
+.formtitle{text-align:center;margin:22px 0 16px}
+.fld{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px;background:#fff}
+.fld .ico{width:50px;flex:0 0 50px;background:#f0f2f8;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.fld .ico svg{width:20px;height:20px}
+.fld input{flex:1;min-width:0;border:0;padding:15px 12px;font-size:16px;font-family:inherit;color:var(--txt);background:#fff}
+.fld input:focus{outline:0}
+.fld:focus-within{border-color:var(--sel)}
+.hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.go{display:block;width:100%;background:var(--green);color:#fff;border:0;border-radius:10px;padding:17px;font-size:18px;font-weight:800;font-family:inherit;cursor:pointer}
+.go:disabled{opacity:.6}
+.err{color:#c0392b;font-size:14.5px;margin:0 0 12px;display:none}
+.merci{display:none;text-align:center;padding:10px 4px}
+.merci .ok{width:64px;height:64px;border-radius:50%;background:#eafaf0;color:var(--green);display:grid;place-items:center;margin:0 auto 12px}
+.merci .ok svg{width:34px;height:34px}
+.merci p{color:var(--muted)}
+.merci b{color:var(--navy)}
+.safe{display:flex;gap:10px;margin-top:16px;text-align:center;color:var(--navy);font-size:13.5px;font-weight:600}
+.safe div{flex:1;background:#f6f8fc;border-radius:10px;padding:12px 8px}
+.safe svg{width:22px;height:22px;display:block;margin:0 auto 6px;color:var(--muted)}
+.sec{padding:26px 0}
+.feat{display:grid;gap:14px}
+.feat .card{padding:0;overflow:hidden}
+.feat .card img{width:100%;height:170px;object-fit:cover}
+.feat .tx{padding:14px 16px 16px}
+.feat h3{margin-bottom:4px}
+.feat p{margin:0;color:var(--muted);font-size:15.5px}
+.faq .card{padding:4px 16px}
+.faq details{border-bottom:1px solid var(--line);padding:13px 0}
+.faq details:last-child{border-bottom:0}
+.faq summary{font-weight:600;color:var(--navy);cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;color:var(--muted)}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:8px 0 0;color:var(--muted);font-size:15.5px}
+.ft{padding:24px 0 90px;color:var(--muted);font-size:13.5px;text-align:center}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fffffff0;box-shadow:0 -2px 12px rgba(23,33,77,.12);display:none;z-index:5}
+.sticky .go{max-width:592px;margin:0 auto;padding:14px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">LIVRAISON GRATUITE À ABIDJAN · PAIEMENT À LA LIVRAISON</div>
+
+<div class="wrap">
+  <div class="video" id="video" hidden></div>
+  <div class="gal">
+    <div class="slides" id="slides" tabindex="0" aria-label="Photos du produit">
+      <figure><img src="img/p1.jpg" alt="Plats et saladiers couverts sur une table"></figure>
+      <figure><img src="img/p2.jpg" alt="Les sacs de conservation, plus grands et plus épais" loading="lazy"></figure>
+      <figure><img src="img/p3.jpg" alt="Matière imperméable, sécurité et hygiène" loading="lazy"></figure>
+      <figure><img src="img/p4.jpg" alt="Multi-fonctions : fruits et légumes couverts" loading="lazy"></figure>
+      <figure><img src="img/p5.jpg" alt="Assiette de tomates couverte" loading="lazy"></figure>
+      <figure><img src="img/p6.jpg" alt="Utilisation en cuisine au quotidien" loading="lazy"></figure>
+    </div>
+    <button class="nav p" id="prev" type="button" aria-label="Photo précédente">‹</button>
+    <button class="nav n" id="next" type="button" aria-label="Photo suivante">›</button>
+    <div class="thumbs" id="thumbs">
+      <button type="button" data-go="0" aria-current="true"><img src="img/p1-t.jpg" alt=""></button>
+      <button type="button" data-go="1"><img src="img/p2-t.jpg" alt=""></button>
+      <button type="button" data-go="2"><img src="img/p3.jpg" alt="" loading="lazy"></button>
+      <button type="button" data-go="3"><img src="img/p4.jpg" alt="" loading="lazy"></button>
+      <button type="button" data-go="4"><img src="img/p5-t.jpg" alt=""></button>
+      <button type="button" data-go="5"><img src="img/p6.jpg" alt="" loading="lazy"></button>
+    </div>
+  </div>
+</div>
+
+<div class="head"><div class="wrap">
+  <h1>Sacs de Conservation Fraîcheur Réutilisables</h1>
+  <div class="bigprice" id="big">FCFA 11 500</div>
+  <p class="sub" id="bigsub">200 pièces achetées + 100 offertes — 300 pièces au total</p>
+</div></div>
+
+<div class="wrap"><div class="card" id="commander">
+  <div id="zoneform">
+    <div id="offers">
+      <label class="offer on"><input type="radio" name="pack" value="0" checked><img src="img/p2-t.jpg" alt=""><span class="olab">Acheter 200 Pcs + 100 Pcs Gratuites<span>300 pièces au total</span></span><span class="opri">FCFA 11 500</span></label>
+      <label class="offer"><input type="radio" name="pack" value="1"><img src="img/p1-t.jpg" alt=""><span class="olab">Acheter 200 Pcs + 200 Pcs Gratuites<span>400 pièces au total</span></span><span class="opri">FCFA 17 500</span></label>
+      <label class="offer"><input type="radio" name="pack" value="2"><img src="img/p5-t.jpg" alt=""><span class="olab">Acheter 300 Pcs + 300 Pcs Gratuites<span>600 pièces au total</span></span><span class="opri">FCFA 23 500</span></label>
+    </div>
+    <h2 class="formtitle">Pour commander, veuillez remplir ce formulaire</h2>
+    <form id="f" novalidate>
+      <div class="fld"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><input id="nom" name="nom" type="text" autocomplete="name" placeholder="Nom complet" aria-label="Nom complet"></div>
+      <div class="fld"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.1 9.5a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg></span><input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone"></div>
+      <div class="fld"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M10 21v-6h4v6"/></svg></span><input id="ville" name="ville" type="text" autocomplete="address-level2" placeholder="Ville ou commune" aria-label="Ville ou commune"></div>
+      <div class="fld"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.5c0 5.4-8 12-8 12s-8-6.6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10.5" r="3"/></svg></span><input id="adr" name="adr" type="text" placeholder="Quartier, repère de livraison" aria-label="Adresse de livraison"></div>
+      <div class="hp" aria-hidden="true"><input id="site" name="site" tabindex="-1" autocomplete="off"></div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="go" id="go" type="submit">Valider ma commande</button>
+    </form>
+  </div>
+  <div class="merci" id="merci" role="status">
+    <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>Merci, votre commande est enregistrée</h2>
+    <p id="merciTxt"></p>
+    <p>Un conseiller vous appelle très vite pour confirmer la livraison. Gardez votre téléphone près de vous.</p>
+  </div>
+  <div class="safe"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 16V5.5h12V16"/><path d="M13.5 8.5H18l4 3.5V16h-8.5"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg>Livraison gratuite<br>et rapide</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10.5h20"/><path d="M6 15h4"/></svg>Paiement à<br>la livraison</div></div>
+</div></div>
+
+<div class="sec"><div class="wrap">
+  <h2 style="margin-bottom:14px">Pourquoi les clients les adorent</h2>
+  <div class="feat">
+    <div class="card"><img src="img/p2.jpg" alt="Sac de conservation étiré, plus grand et plus épais" loading="lazy"><div class="tx"><h3>Plus grand et plus épais</h3><p>Posé à plat, il s'adapte aux assiettes, bols, plats et saladiers de toutes les formes et toutes les tailles.</p></div></div>
+    <div class="card"><img src="img/p3.jpg" alt="Matière imperméable et sans odeur" loading="lazy"><div class="tx"><h3>Sécurité et hygiène</h3><p>Matière alimentaire non toxique et inodore. Imperméable, elle empêche efficacement les aliments de se mouiller.</p></div></div>
+    <div class="card"><img src="img/p4.jpg" alt="Fruits et légumes couverts" loading="lazy"><div class="tx"><h3>Multi-fonctions</h3><p>Frigo, congélateur, provisions du marché, fruits entamés, pique-nique et cérémonies : ils servent partout.</p></div></div>
+    <div class="card"><img src="img/p6.jpg" alt="Utilisation en cuisine" loading="lazy"><div class="tx"><h3>Réutilisables</h3><p>Un rinçage à l'eau, on laisse sécher, et le sac repart pour un tour. Vous économisez chaque mois.</p></div></div>
+  </div>
+</div></div>
+
+<div class="sec faq"><div class="wrap">
+  <h2 style="margin-bottom:14px">Questions fréquentes</h2>
+  <div class="card">
+    <details><summary>Je paie quand ?</summary><p>À la livraison, une fois le colis entre vos mains. Rien à payer d'avance.</p></details>
+    <details><summary>La livraison coûte combien ?</summary><p>Elle est gratuite partout à Abidjan. Pour l'intérieur du pays, nous vous indiquons les frais au téléphone.</p></details>
+    <details><summary>Je reçois en combien de temps ?</summary><p>Généralement sous 24 à 48h à Abidjan après confirmation de votre commande par téléphone.</p></details>
+    <details><summary>Les pièces offertes sont-elles les mêmes ?</summary><p>Oui, exactement les mêmes sacs. Vous payez la quantité indiquée, le reste est offert.</p></details>
+  </div>
+</div></div>
+
+<div class="ft"><div class="wrap">SHOP-LINE — Abidjan, Côte d'Ivoire</div></div>
+<div class="sticky" id="sticky"><button class="go" type="button" id="stickyBtn">Commander maintenant</button></div>
+
+<script>
+(function(){
+  var C=window.BOUTIQUE||{};
+  /* --- vidéo --- */
+  var v=(C.VIDEO||"").trim(),box=document.getElementById("video");
+  if(v){
+    var yt=v.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+    if(yt){box.innerHTML='<iframe class="yt" src="https://www.youtube.com/embed/'+yt[1]+'?rel=0&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen title="Vidéo du produit"></iframe>';}
+    else{var el=document.createElement("video");el.src=v;el.controls=true;el.playsInline=true;el.muted=true;el.autoplay=true;el.loop=true;el.preload="metadata";el.poster="img/p1.jpg";box.appendChild(el);}
+    box.hidden=false;
+  }
+  /* --- galerie --- */
+  var sl=document.getElementById("slides"),tb=document.getElementById("thumbs");
+  function go(i){var f=sl.children[i];if(f)sl.scrollTo({left:f.offsetLeft-sl.offsetLeft,behavior:"smooth"});}
+  function cur(){return Math.round(sl.scrollLeft/sl.clientWidth);}
+  document.getElementById("prev").onclick=function(){go(Math.max(0,cur()-1));};
+  document.getElementById("next").onclick=function(){go(Math.min(sl.children.length-1,cur()+1));};
+  tb.addEventListener("click",function(e){var b=e.target.closest("button");if(b)go(+b.dataset.go);});
+  sl.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"){e.preventDefault();go(Math.max(0,cur()-1));}if(e.key==="ArrowRight"){e.preventDefault();go(Math.min(sl.children.length-1,cur()+1));}});
+  sl.addEventListener("scroll",function(){var i=cur();Array.prototype.forEach.call(tb.children,function(b,j){b.setAttribute("aria-current",j===i?"true":"false");});},{passive:true});
+
+  /* --- source de la pub (utm, fbclid, ttclid) --- */
+  var q=new URLSearchParams(location.search),src=sessionStorage.getItem("src")||"",camp=sessionStorage.getItem("camp")||"";
+  var us=(q.get("utm_source")||"").toLowerCase();
+  if(us||q.get("fbclid")||q.get("ttclid")){
+    src=/fb|face|insta|meta|ig/.test(us)||(!us&&q.get("fbclid"))?"meta":/tik/.test(us)||(!us&&q.get("ttclid"))?"tiktok":/goog/.test(us)?"google":/whats|^wa/.test(us)?"whatsapp":(us?"autre":src);
+    camp=q.get("utm_campaign")||camp;
+    try{sessionStorage.setItem("src",src);sessionStorage.setItem("camp",camp);}catch(e){}
+  }
+
+  /* --- pixels --- */
+  if(C.META_PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',C.META_PIXEL_ID);fbq('track','PageView');}
+  if(C.TIKTOK_PIXEL_ID){!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load(C.TIKTOK_PIXEL_ID);ttq.page();}(window,document,'ttq');}
+
+  /* --- offres --- */
+  var PACKS=[
+    {t:"Sacs de conservation — 200 + 100 offertes (300 pcs)",p:11500,s:"200 pièces achetées + 100 offertes — 300 pièces au total"},
+    {t:"Sacs de conservation — 200 + 200 offertes (400 pcs)",p:17500,s:"200 pièces achetées + 200 offertes — 400 pièces au total"},
+    {t:"Sacs de conservation — 300 + 300 offertes (600 pcs)",p:23500,s:"300 pièces achetées + 300 offertes — 600 pièces au total"}];
+  var big=document.getElementById("big"),bigsub=document.getElementById("bigsub"),fmt=function(n){return n.toLocaleString("fr-FR")};
+  function sel(){
+    var i=+document.querySelector('input[name=pack]:checked').value;
+    big.textContent="FCFA "+fmt(PACKS[i].p);bigsub.textContent=PACKS[i].s;
+    document.querySelectorAll(".offer").forEach(function(o){o.classList.toggle("on",o.querySelector("input").checked);});
+    return i;
+  }
+  document.getElementById("offers").addEventListener("change",sel);sel();
+
+  /* --- bouton collant --- */
+  var zone=document.getElementById("commander"),st=document.getElementById("sticky");
+  if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){st.style.display=es[0].isIntersecting||document.getElementById("merci").style.display==="block"?"none":"block";});io.observe(zone);}
+  document.getElementById("stickyBtn").onclick=function(){zone.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(function(){document.getElementById("nom").focus({preventScroll:true})},500);};
+
+  /* --- envoi de la commande --- */
+  var f=document.getElementById("f"),err=document.getElementById("err"),btn=document.getElementById("go");
+  function showErr(m){err.textContent=m;err.style.display="block";}
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var i=sel(),nom=f.nom.value.trim(),tel=f.tel.value.trim(),ville=f.ville.value.trim(),adr=f.adr.value.trim();
+    if(!nom||tel.replace(/\D/g,"").length<8||!ville){showErr("Merci de remplir votre nom, un numéro de téléphone valide et votre ville.");return;}
+    if(!C.API_URL){showErr("La boutique n'est pas encore reliée à son application de commandes.");return;}
+    err.style.display="none";btn.disabled=true;btn.textContent="Envoi en cours…";
+    var body={action:"commande",client:nom,tel:tel,ville:ville,adr:adr,produit:PACKS[i].t,qte:1,prix:PACKS[i].p,source:src||"autre",camp:camp,site:f.site.value,page:location.pathname};
+    var essais=0;
+    (function envoyer(){
+      fetch(C.API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
+      .then(function(r){return r.json();})
+      .then(function(r){
+        if(!r.ok){throw new Error(r.erreur||"refus");}
+        document.getElementById("zoneform").style.display="none";
+        var m=document.getElementById("merci");m.style.display="block";st.style.display="none";
+        document.getElementById("merciTxt").textContent=(r.num?"Commande n° "+r.num+" · ":"")+PACKS[i].s+" · "+fmt(PACKS[i].p)+" FCFA à payer à la livraison.";
+        zone.scrollIntoView({behavior:"smooth",block:"start"});
+        try{if(window.fbq&&!r.doublon)fbq("track","Purchase",{value:PACKS[i].p,currency:"XOF",content_name:PACKS[i].t});}catch(x){}
+        try{if(window.ttq&&!r.doublon)ttq.track("PlaceAnOrder",{value:PACKS[i].p,currency:"XOF",content_name:PACKS[i].t});}catch(x){}
+      })
+      .catch(function(x){
+        if(++essais<3&&String(x.message)!=="champs"){setTimeout(envoyer,1500*essais);return;}
+        btn.disabled=false;btn.textContent="Valider ma commande";
+        showErr(String(x.message)==="champs"?"Vérifiez votre nom et votre numéro de téléphone.":"La connexion a échoué. Vérifiez votre internet et appuyez de nouveau sur « Valider ma commande ».");
+      });
+    })();
+  });
+})();
+</script>
+</body>
+</html>

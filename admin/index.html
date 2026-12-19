@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestion des commandes</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="../config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f6f5,#101618);--card:light-dark(#fff,#1a2326);--soft:light-dark(#eef4f2,#212c2f);--ink:light-dark(#18262b,#e9f1ef);--mute:light-dark(#62737a,#9fb1b4);--line:light-dark(#dde7e4,#2c3a3e);--g:#2f9e78;--g2:light-dark(#1f7a5c,#5fd3a8);--red:light-dark(#b4232f,#ff7a84);--amber:#c58b00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;cursor:pointer}
+button.pri{background:var(--g);border-color:var(--g);color:#fff}
+button.red{color:var(--red);border-color:var(--red)}
+button.sm{min-height:38px;padding:0 12px;font-size:15px}
+button:disabled{opacity:.45;cursor:default}
+:is(button,select,input,textarea,a):focus-visible{outline:3px solid var(--g);outline-offset:2px}
+input,select,textarea{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+a{color:var(--g2)}
+h1{font-size:clamp(26px,3.6vw,36px);line-height:1.1;margin:0;font-weight:800}
+h2{font-size:20px;margin:0 0 12px;font-weight:700}
+p{margin:0}
+
+/* sidebar */
+#side{position:fixed;inset:0 auto 0 0;width:270px;background:linear-gradient(172deg,#5cc79b 0%,#3b927a 32%,#2d6560 66%,#26303d 100%);color:#fff;padding:20px 16px;overflow-y:auto;z-index:20;transition:transform .25s}
+#side .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;padding:4px 8px 16px}
+#side .brand b{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#ffffff30}
+#side h4{margin:18px 10px 8px;font-size:13px;letter-spacing:.14em;font-weight:700;display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #ffffff25}
+#side h4::before{content:"";width:3px;height:14px;border-radius:2px;background:#ffffffb0}
+#side a{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none;padding:7px 10px;border-radius:16px;font-weight:500;font-size:17px;margin:4px 0;min-height:52px}
+#side a .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#ffffff1c;flex:none}
+#side a svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#side a.on{background:#ffffff38;box-shadow:inset 4px 0 0 #fff}
+#side a:hover{background:#ffffff22}
+#side a em{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;background:#fff;color:#1f7a5c;border-radius:99px;padding:1px 9px}
+#veil{display:none;position:fixed;inset:0;background:#0007;z-index:15}
+.main{margin-left:270px;min-height:100%}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px max(3vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .ttl{font-weight:700;font-size:18px;flex:1}
+#burger{display:none;padding:0 10px}
+#burger svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--g);color:#fff;font-weight:700;flex:none}
+#view{padding:20px max(3vw,16px) 60px;max-width:1300px}
+@media(max-width:900px){#side{transform:translateX(-100%);width:min(300px,86vw)}body.open #side{transform:none}body.open #veil{display:block}.main{margin-left:0}#burger{display:inline-grid;place-items:center}}
+@media(prefers-reduced-motion:reduce){#side{transition:none}}
+
+/* common */
+.hd{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.hd p{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>input[type=search]{flex:1 1 220px;width:auto}.row>select{flex:0 1 180px;width:auto}
+.box{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 2px #0000000d,0 0 0 1px var(--line)}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.kpi span{color:var(--mute);font-size:14px;display:block}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:800;margin-top:4px}
+.kpi small{color:var(--mute);font-size:13px}
+.kpi.hot b{color:var(--red)}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap;color:#fff}
+.pill.light{background:var(--soft);color:var(--ink)}
+.pipe{display:flex;height:30px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.pipe div{display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.prog{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;position:relative}
+.prog div{height:100%;border-radius:99px}
+.prog i{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);border-radius:2px}
+.cols{display:flex;align-items:end;gap:4px;height:150px}
+.cols div{flex:1;display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.cols div span{display:block;border-radius:4px 4px 0 0}
+.cols+.axis{display:flex;gap:4px;font-size:12px;color:var(--mute);margin-top:4px}.axis span{flex:1;text-align:center}
+.hbar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}
+.hbar .t{height:20px;background:var(--soft);border-radius:6px;overflow:hidden;display:flex}
+.hbar .t div{height:100%}
+.hbar .n{color:var(--mute);font-size:14px;text-align:right}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 0 0 1px var(--line);display:grid;gap:8px}
+.item .a{display:flex;justify-content:space-between;gap:10px;font-weight:600;flex-wrap:wrap}
+.item .m{color:var(--mute);font-size:14px}
+.item .b{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item.sel{box-shadow:0 0 0 2px var(--g)}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;font-weight:600}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--g)}
+.empty{text-align:center;padding:36px 16px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+.num{text-align:right;white-space:nowrap}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;width:fit-content;max-width:100%;overflow-x:auto}
+.tabs button{border:0;background:transparent;min-height:40px}
+.tabs button.on{background:var(--card);box-shadow:0 1px 3px #0002}
+.feed li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed{list-style:none;margin:0;padding:0}
+.feed small{color:var(--mute)}
+.task{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.task b{font-size:28px;font-weight:800;min-width:2.2ch;text-align:center}
+.task p{flex:1}
+.task small{display:block;color:var(--mute)}
+/* call center */
+.cc{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.cc{grid-template-columns:1fr}.cc .q{order:2}}
+.q .item{cursor:pointer}
+.phone{font-size:clamp(26px,4vw,34px);font-weight:800;letter-spacing:.02em}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.acts button{min-height:52px}
+.calls{font-size:14px;color:var(--mute)}
+/* labels */
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.lab{background:#fff;color:#111;border:1.5px dashed #999;border-radius:8px;padding:12px;font-size:14px;line-height:1.35}
+.lab h5{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between}
+.lab .cod{font-size:18px;font-weight:800;margin-top:6px}
+.lab svg{max-width:100%;height:56px;display:block;margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.steps div{background:var(--soft);border-radius:16px;padding:14px}
+.steps b{display:block}
+.steps p{color:var(--mute);font-size:15px}
+code{overflow-wrap:anywhere;background:var(--soft);padding:1px 5px;border-radius:5px;font-size:14px}
+.spend{width:120px;min-height:38px;padding:4px 8px;text-align:right}
+/* tickets */
+.msg{background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.msg small{color:var(--mute);display:block}
+/* dialogs, toast */
+dialog{border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(600px,calc(100vw - 20px));max-height:calc(100dvh - 20px)}
+dialog::backdrop{background:#000a}
+dialog form{padding:20px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+dialog .full{grid-column:1/-1}
+dialog .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+@media(max-width:480px){dialog form{grid-template-columns:1fr}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:14px;display:none;gap:12px;align-items:center;z-index:40;max-width:calc(100vw - 24px)}
+#toast button{background:transparent;border-color:var(--bg);color:var(--bg);min-height:38px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav id="side" aria-label="Menu principal"></nav>
+<div id="veil"></div>
+<div class="main">
+ <div class="top">
+  <button id="burger" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <span class="ttl" id="ttl">Tableau de bord</span>
+  <span class="av" id="av" aria-hidden="true">MB</span>
+ </div>
+ <main id="view"><p class="note">Chargement…</p></main>
+</div>
+
+<dialog id="dlg">
+ <form id="f">
+  <h2 class="full" id="ftitle" style="margin:0">Nouvelle commande</h2>
+  <label>Client <input id="f_client" required autocomplete="off"></label>
+  <label>Téléphone <input id="f_tel" type="tel" autocomplete="off"></label>
+  <label>Ville <input id="f_ville" autocomplete="off"></label>
+  <label>Adresse / quartier <input id="f_adr" autocomplete="off"></label>
+  <label class="full">Produit <input id="f_produit" required autocomplete="off" list="prods"></label>
+  <label>Quantité <input id="f_qte" type="number" min="1" value="1"></label>
+  <label>Montant à encaisser <input id="f_prix" type="number" min="0" step="any"></label>
+  <label>Source pub <select id="f_source"></select></label>
+  <label>Campagne <input id="f_camp" autocomplete="off" list="camps"></label>
+  <label>Statut <select id="f_statut"></select></label>
+  <label>Livreur <input id="f_livreur" autocomplete="off" list="livs"></label>
+  <label class="full">Notes <textarea id="f_notes" style="min-height:64px"></textarea></label>
+  <p class="full note" id="f_hist"></p>
+  <div class="btns full"><button type="button" class="red" id="f_del">Supprimer</button><span style="flex:1"></span><button type="button" id="f_cancel">Fermer</button><button class="pri">Enregistrer</button></div>
+ </form>
+</dialog>
+
+<dialog id="tdlg">
+ <form id="tf">
+  <h2 class="full" style="margin:0">Nouveau ticket</h2>
+  <label class="full">Sujet <input id="tk_sujet" required autocomplete="off"></label>
+  <label>Commande liée (n°) <input id="tk_cmd" autocomplete="off" placeholder="ex. 1004"></label>
+  <label>Priorité <select id="tk_prio"><option value="normale">Normale</option><option value="haute">Haute</option><option value="basse">Basse</option></select></label>
+  <label class="full">Message <textarea id="tk_msg" required></textarea></label>
+  <div class="btns full"><button type="button" id="tk_cancel">Fermer</button><button class="pri">Créer le ticket</button></div>
+ </form>
+</dialog>
+
+<dialog id="idlg">
+ <form id="impf">
+  <h2 class="full" style="margin:0">Importer des commandes</h2>
+  <p class="full note">Collez un export CSV avec sa ligne d'en-tête (Lightfunnels ou autre). Colonnes reconnues : nom, téléphone, ville, adresse, produit, quantité, total, utm_source, utm_campaign. Les commandes arrivent en « Nouvelle ».</p>
+  <label class="full">Contenu CSV <textarea id="csv" style="min-height:160px"></textarea></label>
+  <p class="full note" id="impmsg"></p>
+  <div class="btns full"><button type="button" id="imp_cancel">Fermer</button><button class="pri">Importer</button></div>
+ </form>
+</dialog>
+
+<dialog id="ldlg">
+ <form id="lf">
+  <h2 class="full" style="margin:0">Connexion à vos commandes</h2>
+  <p class="full note">Entrez la clé d’administration affichée lors de l’installation du récepteur Google. Elle reste enregistrée sur cet appareil.</p>
+  <label class="full">Adresse du récepteur (…/exec) <input id="l_api" autocomplete="off" inputmode="url"></label>
+  <label class="full">Clé d’administration <input id="l_key" type="password" autocomplete="current-password" required></label>
+  <p class="full note" id="lmsg"></p>
+  <div class="btns full"><button class="pri">Se connecter</button></div>
+ </form>
+</dialog>
+<datalist id="camps"></datalist><datalist id="prods"></datalist><datalist id="livs"></datalist>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo">Annuler</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script>
+{
+/* ---------- constantes ---------- */
+const ST=[
+ {k:'nouvelle',l:'Nouvelle',c:'#0d7680'},
+ {k:'injoignable',l:'Injoignable',c:'#c58b00'},
+ {k:'confirmee',l:'À préparer',c:'#2b6cb0'},
+ {k:'preparee',l:'Préparée',c:'#6b4fbb'},
+ {k:'expediee',l:'En livraison',c:'#3949ab'},
+ {k:'livree',l:'Livrée',c:'#1f8a4c'},
+ {k:'retour',l:'Retournée',c:'#b4232f'},
+ {k:'annulee',l:'Annulée',c:'#7a7f80'}];
+const SRC=[{k:'meta',l:'Meta',c:'#1877f2'},{k:'tiktok',l:'TikTok',c:'#222'},{k:'google',l:'Google',c:'#e37400'},{k:'whatsapp',l:'WhatsApp',c:'#1f8a4c'},{k:'autre',l:'Autre',c:'#7a7f80'}];
+const CONFIRMED=['confirmee','preparee','expediee','livree','retour'];
+const I={
+ dashboard:'<circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/><circle cx="12" cy="12" r="1.2"/>',
+ workspace:'<rect x="4" y="4" width="6" height="7" rx="1.5"/><rect x="14" y="4" width="6" height="4" rx="1.5"/><rect x="14" y="11" width="6" height="9" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/>',
+ calls:'<path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+ orders:'<rect x="4" y="4" width="5" height="5" rx="1"/><rect x="4" y="15" width="5" height="5" rx="1"/><path d="M13 6h7M13 9h5M13 17h7M13 20h5"/>',
+ prep:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+ prepared:'<path d="M11 3l7 4v4M4 7l7-4M4 7v9l7 4M4 7l7 4 7-4M11 11v9"/><path d="M14 18h7M18 15l3 3-3 3"/>',
+ labels:'<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><rect x="7" y="14" width="10" height="6" rx="1"/>',
+ ads:'<path d="M4 10v4h3l8 4V6l-8 4z"/><path d="M18.5 9a4 4 0 010 6"/>',
+ tickets:'<path d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
+const MENU=[
+ ['Opérations',[['dashboard','Tableau de bord'],['workspace','Mon espace'],['calls','Centre d\'appels']]],
+ ['Expédition',[['orders','Toutes les commandes'],['prep','En préparation'],['prepared','Préparées'],['labels','Étiquettes']]],
+ ['Publicité',[['ads','Publicités']]],
+ ['Support',[['tickets','Tickets'],['settings','Réglages']]]];
+
+/* ---------- utilitaires ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stOf=k=>ST.find(s=>s.k===k)||ST[0],srcOf=k=>SRC.find(s=>s.k===k)||SRC[4];
+const pill=k=>{const s=stOf(k);return `<span class="pill" style="background:${s.c}">${s.l}</span>`};
+const spill=k=>{const s=srcOf(k);return `<span class="pill" style="background:${s.c}">${s.l}</span>`};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const fmtD=t=>t?new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const day0=(d=new Date())=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+const since=p=>{p=+p;if(!p)return 0;const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(p-1));return d.getTime()};
+const pct=(a,b)=>b?Math.round(a/b*100):null;
+const nid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const lastT=(o,s)=>{const h=(o.hist||[]).filter(x=>x.s===s);return h.length?h[h.length-1].t:0};
+const PERIODS='<option value="0">Toute la période</option><option value="1">Aujourd\'hui</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option>';
+
+/* ---------- état ---------- */
+let orders=[],tickets=[],cfg={shop:'Ma boutique',cur:'FCFA',target:32,spend:{}};
+let db=null,local=false,route='dashboard',undoFn=null,tTimer,editing=null;
+let ccCur=null,sel=new Set(),prTab='ship',tkCur=null,ordLimit=50,dlApi;
+const money=n=>Math.round(n||0).toLocaleString('fr-FR')+' '+(cfg.cur||'');
+
+/* ---------- stockage : récepteur Google Apps Script ---------- */
+const CONF=window.BOUTIQUE||{};
+let API=ls.get('cmd_api','')||CONF.API_URL||'',KEY=ls.get('cmd_key',''),pending={},known=null;
+async function api(action,extra={}){
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,cle:KEY,...extra})});
+ const j=await r.json();if(!j.ok)throw new Error(j.erreur==='cle'?'clé d’accès refusée':j.erreur||'erreur');return j;
+}
+async function put(col,o){
+ const arr=col==='orders'?orders:tickets,i=arr.findIndex(x=>x.id===o.id);i<0?arr.push(o):arr[i]=o;
+ pending[o.id]=Date.now();refresh();
+ try{await api(col==='orders'?'majCommande':'majTicket',{o})}catch(e){delete pending[o.id];sync();throw e}
+}
+async function del(col,id){
+ if(col==='orders')orders=orders.filter(o=>o.id!==id);else tickets=tickets.filter(o=>o.id!==id);
+ pending[id]=Date.now();refresh();
+ try{await api(col==='orders'?'suppCommande':'suppTicket',{id})}catch(e){delete pending[id];sync();throw e}
+}
+async function saveCfg(){refresh();await api('majConfig',{cfg})}
+async function newNums(n=1){return (await api('numero',{n})).num}
+function toast(msg,undo){$('tmsg').textContent=msg;undoFn=undo||null;$('tundo').style.display=undo?'':'none';$('toast').style.display='flex';clearTimeout(tTimer);tTimer=setTimeout(()=>$('toast').style.display='none',6000)}
+const fail=e=>toast('Échec de l’enregistrement : '+(e?.message||e));
+
+async function setStatus(id,to,extra={}){
+ const o=orders.find(x=>x.id===id);if(!o)return;
+ const before=structuredClone(o),n={...structuredClone(o),...extra};
+ if(o.statut!==to){n.statut=to;n.hist=[...(o.hist||[]),{s:to,t:Date.now()}]}
+ try{await put('orders',n);toast(`#${o.num} → ${stOf(to).l}`,()=>put('orders',before))}catch(e){fail(e)}
+}
+async function bulk(ids,to,extra={}){
+ const t=Date.now();let n=0;
+ for(const id of ids){const o=orders.find(x=>x.id===id);if(!o)continue;
+  const x={...structuredClone(o),...extra};if(o.statut!==to){x.statut=to;x.hist=[...(o.hist||[]),{s:to,t}]}
+  await put('orders',x).then(()=>n++,fail)}
+ sel.clear();toast(n+' commande(s) → '+stOf(to).l);
+}
+
+/* ---------- menu ---------- */
+function counts(){
+ const now=Date.now();
+ return {calls:orders.filter(o=>['nouvelle','injoignable'].includes(o.statut)&&!(o.rappel>now)).length,
+  prep:orders.filter(o=>o.statut==='confirmee').length,
+  prepared:orders.filter(o=>o.statut==='preparee').length,
+  labels:orders.filter(o=>['confirmee','preparee'].includes(o.statut)&&!o.etiq).length,
+  tickets:tickets.filter(t=>t.statut!=='resolu').length};
+}
+function drawMenu(){
+ const c=counts();
+ $('side').innerHTML=`<div class="brand"><b>${esc((cfg.shop||'M')[0].toUpperCase())}</b>${esc(cfg.shop||'Ma boutique')}</div>`+MENU.map(([h,items])=>`<h4>${h.toUpperCase()}</h4>`+items.map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}"><span class="ic"><svg viewBox="0 0 24 24">${I[k]}</svg></span>${l}${c[k]?`<em>${c[k]}</em>`:''}</a>`).join('')).join('');
+ $('av').textContent=(cfg.shop||'MB').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+ $('camps').innerHTML=[...new Set(orders.map(o=>o.camp).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+ $('prods').innerHTML=[...new Set(orders.map(o=>o.produit).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+ $('livs').innerHTML=[...new Set(orders.map(o=>o.livreur).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+}
+
+/* ---------- vues ---------- */
+const V={};
+const emptyState=(t,s,btn)=>`<div class="box empty"><b>${t}</b><p>${s}</p>${btn?`<div class="row" style="justify-content:center;margin-top:14px">${btn}</div>`:''}</div>`;
+const startBtns='<button class="pri" data-act="new">+ Nouvelle commande</button><button data-act="import">Importer un CSV</button><button data-act="demo">Voir avec des exemples</button>';
+
+/* Tableau de bord */
+V.dashboard={t:'Tableau de bord',
+ shell:()=>`<div class="hd"><div><h1>Bonjour</h1></div><select id="dper" aria-label="Période" style="width:auto">${PERIODS}</select></div><div id="dbody"></div>`,
+ fill(){
+  if(!orders.length){$('dbody').innerHTML=emptyState('Aucune commande pour l’instant','Ajoutez votre première commande, importez un export de votre boutique, ou chargez des exemples pour découvrir l’application.',startBtns);return}
+  const s=since($('dper').value),v=orders.filter(o=>o.cree>=s),n=k=>v.filter(o=>o.statut===k).length;
+  const conf=v.filter(o=>CONFIRMED.includes(o.statut)).length,dec=conf+n('annulee'),cr=pct(conf,dec);
+  const fin=n('livree')+n('retour'),dr=pct(n('livree'),fin);
+  const ca=v.filter(o=>o.statut==='livree').reduce((a,o)=>a+(+o.prix||0),0),enc=v.filter(o=>o.statut==='expediee').reduce((a,o)=>a+(+o.prix||0),0);
+  const tg=+cfg.target||0,okp=cr!=null&&cr>=tg;
+  const tot=v.length||1;
+  // 14 jours
+  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-13+i);return d.getTime()});
+  const per=days.map(d=>{const x=orders.filter(o=>o.cree>=d&&o.cree<d+864e5);return{d,all:x.length,ok:x.filter(o=>o.statut==='livree').length}});
+  const mx=Math.max(1,...per.map(p=>p.all));
+  const prods={};v.forEach(o=>{const p=prods[o.produit]||(prods[o.produit]={n:0,l:0});p.n+=+o.qte||1;if(o.statut==='livree')p.l+=+o.qte||1});
+  const pr=Object.entries(prods).sort((a,b)=>b[1].n-a[1].n).slice(0,6),pm=Math.max(1,...pr.map(p=>p[1].n));
+  $('dbody').innerHTML=`
+  <div class="grid g4">
+   <div class="box kpi"><span>Commandes reçues</span><b>${v.length}</b></div>
+   <div class="box kpi hot"><span>À appeler</span><b>${n('nouvelle')+n('injoignable')}</b><small>${n('injoignable')} injoignable(s)</small></div>
+   <div class="box kpi"><span>Taux de confirmation</span><b>${cr==null?'–':cr+' %'}</b></div>
+   <div class="box kpi"><span>Taux de livraison</span><b>${dr==null?'–':dr+' %'}</b><small>sur ${fin} terminée(s)</small></div>
+   <div class="box kpi"><span>Encaissé (livrées)</span><b>${esc(money(ca))}</b></div>
+   <div class="box kpi"><span>En livraison</span><b>${esc(money(enc))}</b><small>${n('expediee')} colis</small></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="box"><h2>Performance</h2>
+    <div class="row" style="justify-content:space-between"><span class="pill" style="background:${okp?'#1f8a4c':'#b4232f'}">${cr==null?'Pas encore de données':okp?'Objectif atteint':'À améliorer'}</span><span class="note">Objectif de confirmation : ${tg} %</span></div>
+    <div class="prog" style="margin:14px 0 6px"><div style="width:${Math.min(100,cr||0)}%;background:${okp?'#1f8a4c':'#c58b00'}"></div><i style="left:${Math.min(100,tg)}%"></i></div>
+    <p class="note">${cr==null?'':`${conf} confirmée(s) sur ${dec} décidée(s).`} L'objectif se change dans Réglages.</p>
+    <h2 style="margin-top:18px">Où en sont les commandes</h2>
+    <div class="pipe">${ST.map(s=>{const c=n(s.k);return c?`<div style="width:${c/tot*100}%;background:${s.c}" title="${s.l} : ${c}">${c/tot>.08?c:''}</div>`:''}).join('')}</div>
+    <div class="legend">${ST.map(s=>`<span><i style="background:${s.c}"></i>${s.l} ${n(s.k)}</span>`).join('')}</div>
+   </div>
+   <div class="box"><h2>Commandes des 14 derniers jours</h2>
+    <div class="cols">${per.map(p=>`<div title="${new Date(p.d).toLocaleDateString('fr-FR')} : ${p.all} commande(s), ${p.ok} livrée(s)"><span style="height:${p.ok/mx*100}%;background:#1f8a4c"></span><span style="height:${(p.all-p.ok)/mx*100}%;background:#9fd6bf"></span></div>`).join('')}</div>
+    <div class="axis">${per.map((p,i)=>`<span>${i%2?'':new Date(p.d).getDate()}</span>`).join('')}</div>
+    <div class="legend"><span><i style="background:#1f8a4c"></i>livrées</span><span><i style="background:#9fd6bf"></i>autres statuts</span></div>
+   </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="box"><h2>Produits les plus commandés</h2>${pr.map(([k,p])=>`<div class="hbar"><span>${esc(k)}</span><div class="t"><div style="width:${p.l/pm*100}%;background:var(--g)"></div><div style="width:${(p.n-p.l)/pm*100}%;background:var(--g);opacity:.3"></div></div><span class="n">${p.n} · ${p.l} livr.</span></div>`).join('')}</div>
+   <div class="box"><h2>Par source pub</h2>${srcBars(v)}<p class="note">Détail par campagne et coût par livraison dans <a href="#ads">Publicités</a>.</p></div>
+  </div>`;
+ }};
+function srcBars(v){
+ const rows=SRC.map(s=>({s,l:v.filter(o=>o.source===s.k)})).filter(r=>r.l.length),mx=Math.max(1,...rows.map(r=>r.l.length));
+ return rows.map(({s,l})=>{const d=l.filter(o=>o.statut==='livree').length,f=d+l.filter(o=>o.statut==='retour').length;return `<div class="hbar"><span>${s.l}</span><div class="t"><div style="width:${d/mx*100}%;background:${s.c}"></div><div style="width:${(l.length-d)/mx*100}%;background:${s.c};opacity:.3"></div></div><span class="n">${l.length} · ${f?pct(d,f)+' % livr.':'–'}</span></div>`}).join('')||'<p class="note">Pas encore de données.</p>';
+}
+
+/* Mon espace */
+V.workspace={t:'Mon espace',
+ shell:()=>`<div class="hd"><div><h1>Ma journée</h1><p id="wdate"></p></div><div class="row"><button class="pri" data-act="new">+ Nouvelle commande</button><button data-act="import">Importer</button></div></div><div class="grid g2"><div class="box" id="wtasks"></div><div class="box"><h2>Activité récente</h2><ul class="feed" id="wfeed"></ul></div></div>`,
+ fill(){
+  $('wdate').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const now=Date.now(),c=counts(),due=orders.filter(o=>o.rappel&&o.rappel<=now&&['nouvelle','injoignable'].includes(o.statut)).length;
+  const late=orders.filter(o=>o.statut==='expediee'&&now-lastT(o,'expediee')>3*864e5).length;
+  const today=orders.filter(o=>o.cree>=day0()).length,callsToday=orders.reduce((a,o)=>a+(o.calls||[]).filter(x=>x.t>=day0()).length,0);
+  const T=[[c.calls,'Clients à appeler',`dont ${due} rappel(s) programmé(s) à faire`,'calls'],[c.prep,'Colis à préparer','commandes confirmées','prep'],[c.prepared,'Colis à expédier','préparés, en attente du livreur','prepared'],[c.labels,'Étiquettes à imprimer','commandes confirmées sans étiquette','labels'],[late,'Livraisons à relancer','en livraison depuis plus de 3 jours','prepared'],[c.tickets,'Tickets ouverts','à traiter','tickets']];
+  $('wtasks').innerHTML=`<h2>À faire</h2>`+T.map(([n,t,s,h])=>`<div class="task"><b style="color:${n?'var(--g2)':'var(--mute)'}">${n}</b><p>${t}<small>${s}</small></p><a href="#${h}">Ouvrir</a></div>`).join('')+`<p class="note" style="margin-top:12px">Aujourd'hui : ${today} nouvelle(s) commande(s), ${callsToday} appel(s) passé(s).</p>`;
+  const ev=[];orders.forEach(o=>(o.hist||[]).forEach(h=>ev.push({t:h.t,o,s:h.s})));
+  ev.sort((a,b)=>b.t-a.t);
+  $('wfeed').innerHTML=ev.slice(0,14).map(e=>`<li><a href="#" data-act="open" data-id="${esc(e.o.id)}">#${esc(e.o.num)} ${esc(e.o.client)}</a> → ${pill(e.s)}<br><small>${fmtD(e.t)}</small></li>`).join('')||'<li class="note">Rien pour le moment.</li>';
+ }};
+
+/* Centre d'appels */
+const ccQueue=()=>{const now=Date.now();return orders.filter(o=>['nouvelle','injoignable'].includes(o.statut)&&!(o.rappel>now)).sort((a,b)=>(a.statut==='nouvelle'?0:1)-(b.statut==='nouvelle'?0:1)||((a.calls||[]).length-(b.calls||[]).length)||a.cree-b.cree)};
+V.calls={t:'Centre d\'appels',
+ shell:()=>`<div class="hd"><div><h1>Centre d'appels</h1><p id="ccstat"></p></div></div><div class="cc"><div class="q"><h2>File d'appels</h2><div class="list" id="ccq"></div><h2 style="margin-top:18px">Rappels programmés</h2><div class="list" id="ccl"></div></div><div class="box" id="ccard"></div></div>`,
+ fill(){
+  const q=ccQueue(),now=Date.now(),later=orders.filter(o=>['nouvelle','injoignable'].includes(o.statut)&&o.rappel>now).sort((a,b)=>a.rappel-b.rappel);
+  const ct=orders.reduce((a,o)=>a+(o.calls||[]).filter(x=>x.t>=day0()).length,0),cf=orders.filter(o=>lastT(o,'confirmee')>=day0()).length;
+  $('ccstat').textContent=`${q.length} à appeler · aujourd'hui : ${ct} appel(s), ${cf} confirmée(s)`;
+  if(!ccCur||!q.find(o=>o.id===ccCur)){const prev=ccCur;ccCur=q[0]?.id||null;if(prev!==ccCur||!$('cc_adr'))drawCard()}
+  else if(!$('cc_adr'))drawCard();
+  $('ccq').innerHTML=q.map(o=>`<div class="item ${o.id===ccCur?'sel':''}" data-act="ccpick" data-id="${esc(o.id)}" tabindex="0"><div class="a"><span>${esc(o.client)}</span>${pill(o.statut)}</div><div class="m">#${esc(o.num)} · ${esc(o.produit)} · ${esc(o.ville||'')}<br>${(o.calls||[]).length} appel(s) · reçue ${fmtD(o.cree)}</div></div>`).join('')||'<p class="note">File vide.</p>';
+  $('ccl').innerHTML=later.map(o=>`<div class="item"><div class="a"><span>${esc(o.client)}</span><span class="note">${fmtD(o.rappel)}</span></div><div class="b"><button class="sm" data-act="ccnow" data-id="${esc(o.id)}">Appeler maintenant</button></div></div>`).join('')||'<p class="note">Aucun.</p>';
+ }};
+function drawCard(){
+ const o=orders.find(x=>x.id===ccCur),el=$('ccard');if(!el)return;
+ if(!o){el.innerHTML=`<div class="empty"><b>Plus personne à appeler</b><p>Les nouvelles commandes apparaîtront ici automatiquement.</p></div>`;return}
+ const tel=String(o.tel||'').replace(/[^\d+]/g,''),wa=tel.replace(/^\+/,'');
+ el.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">#${esc(o.num)} · ${esc(o.client)}</h2>${pill(o.statut)}</div>
+ <p class="phone" style="margin:8px 0">${esc(o.tel||'Pas de numéro')}</p>
+ <div class="row">${tel?`<a href="tel:${esc(tel)}"><button class="pri" type="button" tabindex="-1">Appeler</button></a><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener"><button type="button" tabindex="-1">WhatsApp</button></a>`:''}${spill(o.source)}<span class="note">${esc(o.camp||'')}</span></div>
+ <p class="note" style="margin:10px 0">${esc(o.qte)}× ${esc(o.produit)} · reçue ${fmtD(o.cree)}</p>
+ <div class="f2">
+  <label>Ville <input id="cc_ville" value="${esc(o.ville)}"></label>
+  <label>Adresse / quartier <input id="cc_adr" value="${esc(o.adr)}"></label>
+  <label>Quantité <input id="cc_qte" type="number" min="1" value="${esc(o.qte)}"></label>
+  <label>Montant à encaisser <input id="cc_prix" type="number" min="0" value="${esc(o.prix)}"></label>
+ </div>
+ <label style="margin-top:12px">Notes de l'appel <textarea id="cc_notes" style="min-height:64px">${esc(o.notes)}</textarea></label>
+ <h2 style="margin-top:16px">Résultat de l'appel</h2>
+ <div class="acts">
+  <button class="pri" data-act="ccok">Confirmée</button>
+  <button data-act="ccno" style="border-color:#c58b00">Injoignable</button>
+  <button class="red" data-act="cccancel">Annulée</button>
+ </div>
+ <div class="f2" style="margin-top:10px">
+  <label>Motif d'annulation <select id="cc_why"><option>Ne veut plus</option><option>Trop cher</option><option>Faux numéro</option><option>Commande en double</option><option>Hors zone de livraison</option><option>Autre</option></select></label>
+  <label>Rappeler <span class="row" style="flex-wrap:nowrap"><select id="cc_when"><option value="1">dans 1 h</option><option value="3">dans 3 h</option><option value="tomorrow">demain 9 h</option></select><button class="sm" data-act="cclater">OK</button></span></label>
+ </div>
+ <p class="calls" style="margin-top:12px">${(o.calls||[]).length?'Appels : '+(o.calls||[]).map(c=>esc(c.r)+' ('+fmtD(c.t)+')').join(' · '):'Aucun appel encore.'}</p>`;
+}
+async function ccAct(kind){
+ const o=orders.find(x=>x.id===ccCur);if(!o)return;
+ const n=structuredClone(o),t=Date.now();
+ n.ville=$('cc_ville').value.trim();n.adr=$('cc_adr').value.trim();n.qte=+$('cc_qte').value||1;n.prix=+$('cc_prix').value||0;n.notes=$('cc_notes').value.trim();
+ const lab={ok:'Confirmée',no:'Injoignable',cancel:'Annulée',later:'Rappel demandé'}[kind];
+ n.calls=[...(o.calls||[]),{t,r:lab}];
+ const to={ok:'confirmee',no:'injoignable',cancel:'annulee',later:o.statut}[kind];
+ if(kind==='cancel')n.raison=$('cc_why').value;
+ if(kind==='later'){const w=$('cc_when').value;if(w==='tomorrow'){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);n.rappel=d.getTime()}else n.rappel=t+w*3600e3}
+ else n.rappel=kind==='no'?t+3600e3*2:0;
+ if(to!==o.statut){n.statut=to;n.hist=[...(o.hist||[]),{s:to,t}]}
+ ccCur=null;
+ try{await put('orders',n);toast(`#${o.num} : ${lab}${kind==='no'?' (rappel dans 2 h)':''}`,()=>put('orders',o))}catch(e){fail(e)}
+ if(route==='calls'){V.calls.fill()}
+}
+
+/* Toutes les commandes */
+V.orders={t:'Toutes les commandes',
+ shell:()=>`<div class="hd"><div><h1>Toutes les commandes</h1><p id="ocount"></p></div><div class="row"><button class="pri" data-act="new">+ Nouvelle commande</button><button data-act="import">Importer</button><button data-act="export">Exporter CSV</button></div></div>
+ <div class="row" style="margin-bottom:12px"><input type="search" id="oq" placeholder="Client, téléphone, ville, produit, n°…" aria-label="Recherche"><select id="ost" aria-label="Statut"><option value="">Tous les statuts</option>${ST.map(s=>`<option value="${s.k}">${s.l}</option>`).join('')}</select><select id="osrc" aria-label="Source"><option value="">Toutes les sources</option>${SRC.map(s=>`<option value="${s.k}">${s.l}</option>`).join('')}</select><select id="oper" aria-label="Période">${PERIODS}</select></div>
+ <div class="box tbl" id="otbl"></div>`,
+ fill(){
+  const v=filtered();
+  $('ocount').textContent=`${v.length} commande(s) sur ${orders.length}`;
+  if(!orders.length){$('otbl').innerHTML=emptyState('Aucune commande','Ajoutez ou importez vos premières commandes.',startBtns);return}
+  $('otbl').innerHTML=`<table class="stack"><thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Téléphone</th><th>Ville</th><th>Produit</th><th class="num">Montant</th><th>Source</th><th>Statut</th></tr></thead><tbody>${v.slice(0,ordLimit).map(o=>`<tr data-act="open" data-id="${esc(o.id)}"><td>#${esc(o.num)}</td><td>${fmtD(o.cree)}</td><td>${esc(o.client)}</td><td>${esc(o.tel)}</td><td>${esc(o.ville)}</td><td>${esc(o.qte)}× ${esc(o.produit)}</td><td class="num">${esc(money(o.prix))}</td><td>${spill(o.source)}</td><td>${pill(o.statut)}</td></tr>`).join('')}</tbody></table>${v.length>ordLimit?`<div class="row" style="justify-content:center;margin-top:12px"><button data-act="more">Afficher plus (${v.length-ordLimit} restantes)</button></div>`:''}${v.length?'':'<p class="note" style="padding:12px">Aucun résultat pour ces filtres.</p>'}`;
+ }};
+function filtered(){
+ const q=($('oq')?.value||'').trim().toLowerCase(),st=$('ost')?.value,sr=$('osrc')?.value,s=since($('oper')?.value||0);
+ return orders.filter(o=>(!st||o.statut===st)&&(!sr||o.source===sr)&&o.cree>=s&&(!q||[o.client,o.tel,o.ville,o.adr,o.produit,o.camp,o.num,'#'+o.num].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.cree-a.cree);
+}
+
+/* En préparation */
+V.prep={t:'En préparation',
+ shell:()=>`<div class="hd"><div><h1>En préparation</h1><p>Commandes confirmées à emballer.</p></div><div class="row"><button class="sm" data-act="selall">Tout sélectionner</button><button class="pri" data-act="prepbulk" id="prepbulk">Marquer la sélection préparée</button></div></div><div class="box" id="pick" style="margin-bottom:16px"></div><div class="list" id="plist"></div>`,
+ fill(){
+  const v=orders.filter(o=>o.statut==='confirmee').sort((a,b)=>lastT(a,'confirmee')-lastT(b,'confirmee'));
+  const sum={};v.forEach(o=>sum[o.produit]=(sum[o.produit]||0)+(+o.qte||1));
+  $('pick').innerHTML=`<h2>Liste de préparation</h2>`+(Object.keys(sum).length?`<div class="row">${Object.entries(sum).map(([p,n])=>`<span class="pill light">${n}× ${esc(p)}</span>`).join('')}</div>`:'<p class="note">Rien à préparer.</p>');
+  $('plist').innerHTML=v.map(o=>`<div class="item ${sel.has(o.id)?'sel':''}"><div class="a"><label class="chk"><input type="checkbox" data-sel="${esc(o.id)}" ${sel.has(o.id)?'checked':''}>#${esc(o.num)} · ${esc(o.client)}</label><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.qte)}× ${esc(o.produit)} · ${esc(o.ville)} ${esc(o.adr)} · ${esc(o.tel)}${o.notes?'<br>Note : '+esc(o.notes):''}</div><div class="b"><button class="sm pri" data-act="prepone" data-id="${esc(o.id)}">Préparée</button><button class="sm" data-act="open" data-id="${esc(o.id)}">Détails</button>${o.etiq?'<span class="note">étiquette imprimée</span>':'<a href="#labels" class="note">imprimer l’étiquette</a>'}</div></div>`).join('')||emptyState('Aucun colis à préparer','Les commandes confirmées au centre d’appels arrivent ici.');
+  $('prepbulk').disabled=!v.some(o=>sel.has(o.id));
+ }};
+
+/* Préparées */
+V.prepared={t:'Préparées',
+ shell:()=>`<div class="hd"><div><h1>Colis préparés</h1></div><div class="tabs" role="tablist"><button data-act="prtab" data-id="ship" id="tb_ship">À expédier</button><button data-act="prtab" data-id="out" id="tb_out">En livraison</button></div></div><div id="prbulk"></div><div class="list" id="prlist"></div>`,
+ fill(){
+  $('tb_ship').className=prTab==='ship'?'on':'';$('tb_out').className=prTab==='out'?'on':'';
+  if(prTab==='ship'){
+   const v=orders.filter(o=>o.statut==='preparee');
+   if(!$('pr_liv'))$('prbulk').innerHTML=`<div class="box row" style="margin-bottom:12px"><input id="pr_liv" list="livs" placeholder="Nom du livreur" style="flex:1 1 200px;width:auto" aria-label="Livreur pour la sélection"><button class="pri" data-act="shipbulk">Expédier la sélection</button><button class="sm" data-act="selall">Tout sélectionner</button></div>`;
+   $('prlist').innerHTML=v.map(o=>`<div class="item ${sel.has(o.id)?'sel':''}"><div class="a"><label class="chk"><input type="checkbox" data-sel="${esc(o.id)}" ${sel.has(o.id)?'checked':''}>#${esc(o.num)} · ${esc(o.client)}</label><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.qte)}× ${esc(o.produit)} · ${esc(o.ville)} ${esc(o.adr)} · ${esc(o.tel)}</div><div class="b"><input class="spend" style="width:180px;text-align:left" list="livs" placeholder="Livreur" value="${esc(o.livreur)}" data-liv="${esc(o.id)}" aria-label="Livreur"><button class="sm pri" data-act="shipone" data-id="${esc(o.id)}">Expédier</button>${o.etiq?'':'<a href="#labels" class="note">étiquette non imprimée</a>'}</div></div>`).join('')||emptyState('Aucun colis en attente','Les colis marqués « préparés » apparaissent ici.');
+  }else{
+   $('prbulk').innerHTML='';
+   const now=Date.now(),v=orders.filter(o=>o.statut==='expediee').sort((a,b)=>lastT(a,'expediee')-lastT(b,'expediee'));
+   $('prlist').innerHTML=v.map(o=>{const d=Math.floor((now-lastT(o,'expediee'))/864e5);return `<div class="item"><div class="a"><span>#${esc(o.num)} · ${esc(o.client)}</span><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.produit)} · ${esc(o.ville)} · ${esc(o.tel)}<br>Livreur : ${esc(o.livreur||'—')} · expédié ${fmtD(lastT(o,'expediee'))} ${d>3?`<b style="color:var(--red)">· ${d} jours, à relancer</b>`:''}</div><div class="b"><button class="sm pri" data-act="deliv" data-id="${esc(o.id)}">Livrée et payée</button><button class="sm red" data-act="ret" data-id="${esc(o.id)}">Retournée</button></div></div>`}).join('')||emptyState('Aucun colis en livraison','');
+  }
+ }};
+
+/* Étiquettes */
+V.labels={t:'Étiquettes',
+ shell:()=>`<div class="hd"><div><h1>Étiquettes</h1><p>Choisissez les colis puis imprimez la planche (8 étiquettes par page A4).</p></div><div class="row"><select id="lbf" style="width:auto" aria-label="Filtre"><option value="todo">Non imprimées</option><option value="all">Toutes (à préparer et préparées)</option></select><button class="sm" data-act="selall">Tout sélectionner</button><button class="pri" data-act="dl-labels" id="dll">Imprimer les étiquettes</button></div></div><div class="list" id="lblist" style="margin-bottom:18px"></div><h2>Aperçu</h2><div class="labs" id="lbprev"></div>`,
+ fill(){
+  const all=$('lbf').value==='all',v=orders.filter(o=>['confirmee','preparee'].includes(o.statut)&&(all||!o.etiq));
+  $('lblist').innerHTML=v.map(o=>`<div class="item ${sel.has(o.id)?'sel':''}"><div class="a"><label class="chk"><input type="checkbox" data-sel="${esc(o.id)}" ${sel.has(o.id)?'checked':''}>#${esc(o.num)} · ${esc(o.client)} · ${esc(o.ville)}</label>${pill(o.statut)}</div>${o.etiq?`<div class="m">Imprimée le ${fmtD(o.etiq)}</div>`:''}</div>`).join('')||emptyState('Aucune étiquette à imprimer','Les commandes confirmées apparaissent ici.');
+  const s=orders.filter(o=>sel.has(o.id));
+  $('lbprev').innerHTML=s.map(labelHTML).join('')||'<p class="note">Sélectionnez des colis pour voir leurs étiquettes.</p>';
+  $('dll').disabled=!s.length;
+ }};
+function barcode(n){try{if(!window.JsBarcode)return '';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');JsBarcode(svg,String(n),{format:'CODE128',height:50,displayValue:false,margin:0});return svg.outerHTML}catch{return ''}}
+const labelHTML=o=>`<div class="lab"><h5><span>${esc(cfg.shop)}</span><span>#${esc(o.num)}</span></h5><b>${esc(o.client)}</b><br>${esc(o.tel)}<br>${esc(o.ville)}${o.adr?' – '+esc(o.adr):''}<br>${esc(o.qte)}× ${esc(o.produit)}<div class="cod">À encaisser : ${esc(money(o.prix))}</div>${barcode(o.num)}</div>`;
+async function dlLabels(){
+ const s=orders.filter(o=>sel.has(o.id));if(!s.length)return;
+ const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Étiquettes</title><style>@page{size:A4;margin:8mm}body{font:13px/1.35 Arial,sans-serif;margin:0}.g{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.lab{border:1px dashed #555;border-radius:3mm;padding:4mm;height:66mm;break-inside:avoid;overflow:hidden}.lab h5{margin:0 0 2mm;font-size:15px;display:flex;justify-content:space-between}.cod{font-size:17px;font-weight:bold;margin-top:2mm}svg{height:14mm;max-width:100%;display:block;margin-top:2mm}</style></head><body onload="setTimeout(print,300)"><div class="g">${s.map(labelHTML).join('')}</div></body></html>`;
+ const w=window.open('','_blank');
+ if(w){w.document.open();w.document.write(html);w.document.close()}
+ else download('etiquettes-'+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+'.html',html,'text/html');
+ const t=Date.now();for(const o of s)if(!o.etiq)await put('orders',{...structuredClone(o),etiq:t}).catch(fail);
+ sel.clear();refresh();
+}
+function download(filename,text,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=filename;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Fichier téléchargé : '+filename);
+}
+
+/* Publicités */
+V.ads={t:'Publicités',
+ shell:()=>`<div class="hd"><div><h1>Publicités</h1><p>Quelle pub amène des commandes, et surtout des livraisons payées.</p></div><select id="aper" style="width:auto" aria-label="Période">${PERIODS}</select></div>
+ <div class="box tbl" style="margin-bottom:16px"><h2>Par source</h2><div id="asrc"></div></div>
+ <div class="box tbl" style="margin-bottom:16px"><h2>Par campagne</h2><p class="note" style="margin-bottom:8px">Saisissez la dépense de chaque campagne (dans Meta ou TikTok Ads Manager) pour la même période : le coût par livraison et le retour sur dépense se calculent seuls.</p><div id="acamp"></div></div>
+ <div class="grid g2">
+  <div class="box"><h2>Créer un lien de pub suivi</h2><p class="note" style="margin-bottom:10px">Mettez ce lien dans votre pub : chaque commande garde sa source et sa campagne.</p>
+   <div class="f2"><label class="full">Lien de votre page de vente <input id="ub_url" placeholder="https://…"></label><label>Source <select id="ub_src"><option value="meta">Meta</option><option value="tiktok">TikTok</option><option value="google">Google</option><option value="whatsapp">WhatsApp</option></select></label><label>Campagne <input id="ub_camp" placeholder="montre-noel"></label></div>
+   <p style="margin:12px 0"><code id="ub_out">Remplissez le lien ci-dessus.</code></p><button data-act="copylink">Copier le lien</button></div>
+  <div class="box"><h2>Comment les commandes arrivent</h2><div class="steps">
+   <div><b>1. La pub</b><p>Meta ou TikTok, avec le lien suivi.</p></div>
+   <div><b>2. Le formulaire</b><p>Le client remplit le formulaire de votre page de vente.</p></div>
+   <div><b>3. L'arrivée ici</b><p>La commande apparaît toute seule en « Nouvelle », avec sa source et sa campagne.</p></div>
+   <div><b>4. Le suivi</b><p>Appel, préparation, livraison : chaque étape est datée.</p></div>
+  </div><div class="row" style="margin-top:12px"><button data-act="import">Importer un CSV</button></div></div>
+ </div>`,
+ fill(){
+  const s=since($('aper').value),v=orders.filter(o=>o.cree>=s);
+  const stats=l=>{const c=l.filter(o=>CONFIRMED.includes(o.statut)).length,d=l.filter(o=>o.statut==='livree'),r=l.filter(o=>o.statut==='retour').length,ca=d.reduce((a,o)=>a+(+o.prix||0),0);return{n:l.length,c,d:d.length,r,ca,dec:c+l.filter(o=>o.statut==='annulee').length}};
+  const sp=cfg.spend||{};
+  const camps=[...new Set(v.map(o=>o.camp||''))].map(k=>{const l=v.filter(o=>(o.camp||'')===k),src=srcOf(Object.entries(l.reduce((a,o)=>(a[o.source]=(a[o.source]||0)+1,a),{})).sort((a,b)=>b[1]-a[1])[0]?.[0]);return{k,src,...stats(l),sp:+sp[k]||0}}).sort((a,b)=>b.n-a.n);
+  $('asrc').innerHTML=`<table class="stack"><thead><tr><th>Source</th><th class="num">Commandes</th><th class="num">Confirmées</th><th class="num">Livrées</th><th class="num">Taux livr.</th><th class="num">Encaissé</th><th class="num">Dépense</th><th class="num">Coût / livraison</th></tr></thead><tbody>${SRC.map(x=>{const l=v.filter(o=>o.source===x.k);if(!l.length)return '';const t=stats(l),spd=camps.filter(c=>c.src.k===x.k).reduce((a,c)=>a+c.sp,0);return `<tr><td>${spill(x.k)}</td><td class="num">${t.n}</td><td class="num">${t.c} ${t.dec?'('+pct(t.c,t.dec)+' %)':''}</td><td class="num">${t.d}</td><td class="num">${t.d+t.r?pct(t.d,t.d+t.r)+' %':'–'}</td><td class="num">${esc(money(t.ca))}</td><td class="num">${spd?esc(money(spd)):'–'}</td><td class="num">${spd&&t.d?esc(money(spd/t.d)):'–'}</td></tr>`}).join('')}</tbody></table>`;
+  if(!$('acamp').contains(document.activeElement))
+  $('acamp').innerHTML=camps.length?`<table class="stack"><thead><tr><th>Campagne</th><th>Source</th><th class="num">Commandes</th><th class="num">Livrées</th><th class="num">Encaissé</th><th class="num">Dépense</th><th class="num">Coût / commande</th><th class="num">Coût / livraison</th><th class="num">Retour</th></tr></thead><tbody>${camps.map(c=>`<tr style="cursor:default"><td>${esc(c.k||'Sans campagne')}</td><td>${spill(c.src.k)}</td><td class="num">${c.n}</td><td class="num">${c.d}</td><td class="num">${esc(money(c.ca))}</td><td class="num">${c.k?`<input class="spend" type="number" min="0" data-spend="${esc(c.k)}" value="${c.sp||''}" aria-label="Dépense ${esc(c.k)}">`:'–'}</td><td class="num">${c.sp&&c.n?esc(money(c.sp/c.n)):'–'}</td><td class="num">${c.sp&&c.d?esc(money(c.sp/c.d)):'–'}</td><td class="num">${c.sp?`<b style="color:${c.ca>=c.sp?'var(--g2)':'var(--red)'}">×${(c.ca/c.sp).toFixed(2)}</b>`:'–'}</td></tr>`).join('')}</tbody></table><p class="note" style="margin-top:8px">Retour = encaissé ÷ dépense. Au-dessus de ×1, la pub rapporte plus qu'elle ne coûte (avant coût produit et livraison).</p>`:'<p class="note">Pas encore de commandes sur cette période.</p>';
+  ubUpdate();
+ }};
+function ubUpdate(){if($('ub_url')&&!$('ub_url').value)$('ub_url').value=venteURL();const u=$('ub_url')?.value.trim();if(!u)return;const c=($('ub_camp').value.trim()||'campagne').toLowerCase().replace(/\s+/g,'-');$('ub_out').textContent=u+(u.includes('?')?'&':'?')+'utm_source='+$('ub_src').value+'&utm_campaign='+encodeURIComponent(c)}
+
+/* Tickets */
+V.tickets={t:'Tickets',
+ shell:()=>`<div class="hd"><div><h1>Tickets</h1><p>Réclamations clients, problèmes de livraison, échanges.</p></div><div class="row"><select id="tkf" style="width:auto" aria-label="Filtre"><option value="open">Ouverts</option><option value="all">Tous</option><option value="resolu">Résolus</option></select><button class="pri" data-act="newticket">+ Nouveau ticket</button></div></div><div class="cc"><div class="list q" id="tklist"></div><div class="box" id="tkdet"></div></div>`,
+ fill(){
+  const f=$('tkf').value,v=tickets.filter(t=>f==='all'||(f==='open'?t.statut!=='resolu':t.statut==='resolu')).sort((a,b)=>b.cree-a.cree);
+  const TS={ouvert:['Ouvert','#b4232f'],encours:['En cours','#c58b00'],resolu:['Résolu','#1f8a4c']};
+  $('tklist').innerHTML=v.map(t=>`<div class="item ${t.id===tkCur?'sel':''}" data-act="tkpick" data-id="${esc(t.id)}" tabindex="0" style="cursor:pointer"><div class="a"><span>T-${esc(t.num)} · ${esc(t.sujet)}</span><span class="pill" style="background:${TS[t.statut]?.[1]||'#777'}">${TS[t.statut]?.[0]||''}</span></div><div class="m">${t.cmd?'Commande #'+esc(t.cmd)+' · ':''}priorité ${esc(t.prio)} · ${fmtD(t.cree)}</div></div>`).join('')||'<p class="note">Aucun ticket.</p>';
+  const t=tickets.find(x=>x.id===tkCur),keep=$('tk_reply')?.value||'';
+  if(!t){$('tkdet').innerHTML='<div class="empty"><b>Choisissez un ticket</b><p>ou créez-en un nouveau.</p></div>';return}
+  const o=orders.find(x=>String(x.num)===String(t.cmd));
+  $('tkdet').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">T-${esc(t.num)} · ${esc(t.sujet)}</h2><select id="tk_st" style="width:auto" aria-label="Statut du ticket">${Object.entries(TS).map(([k,[l]])=>`<option value="${k}" ${t.statut===k?'selected':''}>${l}</option>`).join('')}</select></div>
+  ${o?`<p class="note" style="margin:8px 0">Commande liée : <a href="#" data-act="open" data-id="${esc(o.id)}">#${esc(o.num)} ${esc(o.client)}</a> ${pill(o.statut)}</p>`:''}
+  <div style="margin:12px 0">${(t.msgs||[]).map(m=>`<div class="msg"><small>${fmtD(m.t)}</small>${esc(m.txt)}</div>`).join('')}</div>
+  <label>Ajouter une réponse ou une note <textarea id="tk_reply"></textarea></label><div class="row" style="margin-top:10px;justify-content:space-between"><button class="red sm" data-act="tkdel">Supprimer</button><button class="pri" data-act="tkreply">Ajouter</button></div>`;
+  $('tk_reply').value=keep;
+ }};
+
+/* Réglages */
+V.settings={t:'Réglages',
+ shell:()=>`<div class="hd"><div><h1>Réglages</h1></div></div><div class="grid g2"><div class="box"><h2>Boutique</h2><div class="f2"><label>Nom de la boutique <input id="s_shop"></label><label>Devise <input id="s_cur"></label><label>Objectif de confirmation (%) <input id="s_target" type="number" min="0" max="100"></label></div><div class="row" style="margin-top:12px"><button class="pri" data-act="savecfg">Enregistrer</button></div></div>
+ <div class="box"><h2>Connexion</h2><p class="note" id="sconn" style="margin-bottom:12px"></p><div class="row"><a id="svente" target="_blank" rel="noopener">Ouvrir la page de vente</a><button class="sm" data-act="sync">Actualiser maintenant</button><button class="sm red" data-act="logout">Se déconnecter</button></div></div>
+ <div class="box"><h2>Données</h2><p class="note" id="smode" style="margin-bottom:12px"></p><div class="row"><button data-act="demo">Charger 16 commandes d'exemple</button><button class="red" data-act="undemo">Supprimer les exemples</button><button data-act="export">Exporter toutes les commandes</button></div></div></div>`,
+ fill(){
+  if(document.activeElement?.closest?.('.f2'))return;
+  $('s_shop').value=cfg.shop||'';$('s_cur').value=cfg.cur||'';$('s_target').value=cfg.target??32;
+  $('smode').textContent='Toutes les commandes sont enregistrées dans votre feuille Google Sheets « Commandes ». L’application se met à jour toute seule toutes les 20 secondes.';$('sconn').textContent='Récepteur : '+(API||'non configuré')+(lastSync?' · dernière mise à jour '+fmtD(lastSync):'');$('svente').href=venteURL();
+ }};
+
+/* ---------- routage ---------- */
+function go(){
+ const h=location.hash.slice(1);route=V[h]?h:'dashboard';
+ sel.clear();ordLimit=50;
+ $('ttl').textContent=V[route].t;
+ $('view').innerHTML=V[route].shell();
+ const pf=ls.get('cmd_pf',{});['dper','aper','oper','ost','osrc'].forEach(i=>{if($(i)&&pf[i]!=null)$(i).value=pf[i]});
+ document.body.classList.remove('open');
+ refresh();scrollTo(0,0);
+}
+function refresh(){drawMenu();try{V[route].fill()}catch(e){console.error(e)}}
+addEventListener('hashchange',go);
+
+/* ---------- formulaire commande ---------- */
+const F=['client','tel','ville','adr','produit','qte','prix','source','camp','statut','livreur','notes'];
+$('f_source').innerHTML=SRC.map(s=>`<option value="${s.k}">${s.l}</option>`).join('');
+$('f_statut').innerHTML=ST.map(s=>`<option value="${s.k}">${s.l}</option>`).join('');
+function openForm(o){
+ editing=o||null;$('ftitle').textContent=o?`Commande #${o.num}`:'Nouvelle commande';
+ F.forEach(k=>$('f_'+k).value=o?(o[k]??''):({qte:1,source:'meta',statut:'nouvelle'}[k]??''));
+ $('f_del').style.display=o?'':'none';
+ $('f_hist').textContent=o?['Historique : '+(o.hist||[]).map(h=>stOf(h.s).l+' ('+fmtD(h.t)+')').join(' → '),(o.calls||[]).length?'Appels : '+o.calls.map(c=>c.r+' ('+fmtD(c.t)+')').join(', '):'',o.raison?'Motif d’annulation : '+o.raison:''].filter(Boolean).join('\n'):'';
+ $('f_hist').style.whiteSpace='pre-line';
+ $('dlg').showModal();
+}
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const v=Object.fromEntries(F.map(k=>[k,$('f_'+k).value.trim()]));v.qte=+v.qte||1;v.prix=+v.prix||0;
+ let o;try{o=editing?structuredClone(editing):{id:nid(),num:await newNums(),cree:Date.now(),hist:[],calls:[]}}catch(er){fail(er);return}
+ if(!editing||editing.statut!==v.statut)o.hist=[...(o.hist||[]),{s:v.statut,t:Date.now()}];
+ Object.assign(o,v);$('dlg').close();
+ try{await put('orders',o);toast(editing?`#${o.num} mise à jour`:`Commande #${o.num} ajoutée`);$('f').reset()}catch(e){fail(e)}
+});
+$('f_cancel').onclick=()=>$('dlg').close();
+$('f_del').onclick=async()=>{const o=editing;if(!o)return;$('dlg').close();try{await del('orders',o.id);toast(`#${o.num} supprimée`,()=>put('orders',o))}catch(e){fail(e)}};
+
+/* tickets */
+$('tf').addEventListener('submit',async e=>{
+ e.preventDefault();const t=Date.now();
+ const tk={id:nid(),num:Math.max(100,...tickets.map(x=>+x.num||0))+1,cree:t,sujet:$('tk_sujet').value.trim(),cmd:$('tk_cmd').value.trim().replace(/^#/,''),prio:$('tk_prio').value,statut:'ouvert',msgs:[{t,txt:$('tk_msg').value.trim()}]};
+ $('tdlg').close();tkCur=tk.id;
+ try{await put('tickets',tk);$('tf').reset();toast('Ticket T-'+tk.num+' créé')}catch(e){fail(e)}
+});
+$('tk_cancel').onclick=()=>$('tdlg').close();
+
+/* import CSV */
+function parseCSV(txt){
+ const first=txt.split('\n')[0],sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':(first.includes('\t')?'\t':',');
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<txt.length;i++){const c=txt[i];
+  if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else f+=c}
+ row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows;
+}
+const MAP={client:/^(nom|name|client|customer|full.?name|first.?name|shipping.?name)/i,tel:/(t[ée]l|phone|mobile|whatsapp)/i,ville:/(ville|city)/i,adr:/(adresse|address|quartier)/i,produit:/(produit|product|article|item|line.?item)/i,qte:/(quantit|qty|qte)/i,prix:/(total|prix|price|montant|amount)/i,source:/(utm.?source|^source)/i,camp:/(utm.?campaign|campagne|campaign)/i};
+$('impf').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const rows=parseCSV($('csv').value);if(rows.length<2){$('impmsg').textContent='Il faut une ligne d’en-tête et au moins une commande.';return}
+ const h=rows[0].map(x=>x.trim()),idx={};for(const k in MAP){const j=h.findIndex(x=>MAP[k].test(x));if(j>=0)idx[k]=j}
+ if(idx.client==null&&idx.tel==null){$('impmsg').textContent='Colonne nom ou téléphone introuvable dans l’en-tête.';return}
+ let n=0,dup=0,num;try{num=await newNums(rows.length-1)}catch(er){$('impmsg').textContent='Échec : '+er.message;return}
+ for(const r of rows.slice(1)){const g=k=>idx[k]!=null?(r[idx[k]]||'').trim():'';
+  const tel=g('tel'),prod=g('produit')||'—';
+  if(tel&&orders.some(o=>o.tel===tel&&o.produit===prod&&Date.now()-o.cree<864e5)){dup++;continue}
+  const s=g('source').toLowerCase(),src=/fb|face|insta|meta|ig/.test(s)?'meta':/tik/.test(s)?'tiktok':/goog/.test(s)?'google':/whats|^wa/.test(s)?'whatsapp':'autre';
+  const t=Date.now();
+  await put('orders',{id:nid(),num:num++,cree:t,client:g('client')||tel,tel,ville:g('ville'),adr:g('adr'),produit:prod,qte:+g('qte')||1,prix:+g('prix').replace(/\s/g,'').replace(/[^\d.,]/g,'').replace(',','.')||0,source:src,camp:g('camp'),statut:'nouvelle',notes:'',livreur:'',hist:[{s:'nouvelle',t}],calls:[]}).then(()=>n++,fail)}
+ $('impmsg').textContent=`${n} commande(s) importée(s)${dup?`, ${dup} doublon(s) ignoré(s)`:''}.`;if(n)$('csv').value='';
+});
+$('imp_cancel').onclick=()=>$('idlg').close();
+
+/* export */
+function exportCSV(){
+ const list=route==='orders'?filtered():orders;
+ const cols=[['N°','num'],['Date',o=>fmtD(o.cree)],['Client','client'],['Téléphone','tel'],['Ville','ville'],['Adresse','adr'],['Produit','produit'],['Quantité','qte'],['Montant','prix'],['Source',o=>srcOf(o.source).l],['Campagne','camp'],['Statut',o=>stOf(o.statut).l],['Livreur','livreur'],['Appels',o=>(o.calls||[]).length],['Notes','notes']];
+ const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const txt='\ufeff'+[cols.map(c=>c[0]).join(';'),...list.map(o=>cols.map(([,k])=>q(typeof k==='function'?k(o):o[k])).join(';'))].join('\n');
+ download('commandes.csv',txt,'text/csv');
+}
+
+/* exemples */
+async function loadDemo(){
+ const P=[['Montre connectée',15000],['Lisseur cheveux',12000],['Ceinture lombaire',9000],['Mini blender',11000]];
+ const N=['Aïcha K.','Yao M.','Fatou D.','Kouassi B.','Mariam T.','Ibrahim S.','Grace A.','Serge N.','Awa C.','Junior E.','Nadia O.','Paul G.','Rokia F.','Didier L.','Salif T.','Estelle Y.'];
+ const VI=['Abidjan','Bouaké','Yamoussoukro','San-Pédro','Abidjan','Daloa'];
+ const C={meta:['Montre – Promo Noël','Lisseur – Vidéo avis'],tiktok:['Blender – UGC','Montre – Unboxing'],whatsapp:['Relance clients']};
+ const Sx=['nouvelle','nouvelle','nouvelle','injoignable','confirmee','confirmee','preparee','preparee','expediee','expediee','livree','livree','livree','livree','retour','annulee'];
+ let num;try{num=await newNums(16)}catch(er){fail(er);return}const now=Date.now();toast('Chargement des exemples…');
+ for(let i=0;i<16;i++){
+  const p=P[i%4],src=['meta','tiktok','meta','tiktok','whatsapp','meta'][i%6],st=Sx[i],t=now-(i*9+1)*3600e3,q=i%5===0?2:1;
+  const path=['nouvelle','confirmee','preparee','expediee',st].filter((s,j,a)=>a.indexOf(s)===j);const upto=['injoignable','annulee'].includes(st)?['nouvelle',st]:path.slice(0,path.indexOf(st)+1);
+  await put('orders',{id:nid(),num:num++,cree:t,client:N[i],tel:'07 00 00 0'+String(i).padStart(2,'0'),ville:VI[i%6],adr:'Quartier '+(i+1),produit:p[0],qte:q,prix:p[1]*q,source:src,camp:C[src][i%C[src].length],statut:st,notes:'',livreur:['expediee','livree','retour'].includes(st)?['Moussa','Ali'][i%2]:'',demo:true,hist:upto.map((s,j)=>({s,t:t+j*3*3600e3})),calls:st==='nouvelle'?[]:[{t:t+3600e3,r:st==='injoignable'?'Injoignable':st==='annulee'?'Annulée':'Confirmée'}],raison:st==='annulee'?'Trop cher':''}).catch(fail);
+ }
+ toast('16 commandes d’exemple chargées');
+}
+
+/* ---------- événements ---------- */
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act,id=b.dataset.id;
+ if(b.tagName==='A'||b.tagName==='TR'||b.classList.contains('item'))e.preventDefault();
+ ({
+  new:()=>openForm(),import:()=>{$('impmsg').textContent='';$('idlg').showModal()},demo:loadDemo,export:exportCSV,
+  undemo:async()=>{const d=orders.filter(o=>o.demo);for(const o of d)await del('orders',o.id).catch(fail);toast(d.length+' exemple(s) supprimé(s)')},
+  sync:()=>sync(true),logout:()=>{ls.set('cmd_key','');location.reload()},
+  open:()=>openForm(orders.find(o=>o.id===id)),more:()=>{ordLimit+=50;refresh()},
+  ccpick:()=>{ccCur=id;drawCard();V.calls.fill()},ccok:()=>ccAct('ok'),ccno:()=>ccAct('no'),cccancel:()=>ccAct('cancel'),cclater:()=>ccAct('later'),
+  ccnow:async()=>{const o=orders.find(x=>x.id===id);if(o){ccCur=id;await put('orders',{...structuredClone(o),rappel:0}).catch(fail);drawCard();V.calls.fill()}},
+  selall:()=>{document.querySelectorAll('[data-sel]').forEach(c=>sel.add(c.dataset.sel));refresh()},
+  prepone:()=>setStatus(id,'preparee'),prepbulk:()=>bulk([...sel].filter(i=>orders.find(o=>o.id===i)?.statut==='confirmee'),'preparee'),
+  prtab:()=>{prTab=id;sel.clear();refresh()},
+  shipone:()=>{const lv=document.querySelector(`[data-liv="${CSS.escape(id)}"]`)?.value.trim()||'';setStatus(id,'expediee',lv?{livreur:lv}:{})},
+  shipbulk:()=>{const lv=$('pr_liv').value.trim();bulk([...sel].filter(i=>orders.find(o=>o.id===i)?.statut==='preparee'),'expediee',lv?{livreur:lv}:{})},
+  deliv:()=>setStatus(id,'livree'),ret:()=>setStatus(id,'retour'),
+  'dl-labels':dlLabels,
+  copylink:async()=>{try{await navigator.clipboard.writeText($('ub_out').textContent);toast('Lien copié')}catch{toast('Copie refusée : sélectionnez le lien à la main.')}},
+  newticket:()=>$('tdlg').showModal(),tkpick:()=>{tkCur=id;refresh()},
+  tkreply:async()=>{const t=tickets.find(x=>x.id===tkCur),txt=$('tk_reply').value.trim();if(!t||!txt)return;$('tk_reply').value='';await put('tickets',{...structuredClone(t),statut:t.statut==='ouvert'?'encours':t.statut,msgs:[...(t.msgs||[]),{t:Date.now(),txt}]}).catch(fail)},
+  tkdel:async()=>{const t=tickets.find(x=>x.id===tkCur);if(!t)return;tkCur=null;await del('tickets',t.id).then(()=>toast('Ticket supprimé',()=>put('tickets',t)),fail)},
+  savecfg:async()=>{cfg={...cfg,shop:$('s_shop').value.trim()||'Ma boutique',cur:$('s_cur').value.trim(),target:+$('s_target').value||0};try{await saveCfg();toast('Réglages enregistrés')}catch(e){fail(e)}}
+ })[a]?.();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.item[data-act]'))e.target.click()});
+document.addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.dataset.sel){t.checked?sel.add(t.dataset.sel):sel.delete(t.dataset.sel);refresh()}
+ else if(t.dataset.spend!=null){cfg={...cfg,spend:{...(cfg.spend||{}),[t.dataset.spend]:+t.value||0}};t.blur();try{await saveCfg()}catch(er){fail(er)}}
+ else if(t.dataset.liv){const o=orders.find(x=>x.id===t.dataset.liv);if(o&&o.livreur!==t.value.trim())put('orders',{...structuredClone(o),livreur:t.value.trim()}).catch(fail)}
+ else if(t.id==='tk_st'){const k=tickets.find(x=>x.id===tkCur);if(k)put('tickets',{...structuredClone(k),statut:t.value}).catch(fail)}
+});
+document.addEventListener('input',e=>{
+ const id=e.target.id;
+ if(['dper','aper','oper','ost','osrc','oq','lbf','tkf'].includes(id)){if(id!=='oq'){const pf=ls.get('cmd_pf',{});pf[id]=e.target.value;ls.set('cmd_pf',pf)}ordLimit=50;if(id==='lbf')sel.clear();refresh()}
+ if(id&&id.startsWith('ub_'))ubUpdate();
+});
+$('burger').onclick=()=>document.body.classList.add('open');
+$('veil').onclick=()=>document.body.classList.remove('open');
+$('tundo').onclick=async()=>{const f=undoFn;$('toast').style.display='none';undoFn=null;if(f)try{await f()}catch(e){fail(e)}};
+/* ---------- démarrage ---------- */
+let lastSync=0,syncing=false,beepCtx=null;
+const venteURL=()=>new URL('../',location.href).href;
+function beep(){try{beepCtx=beepCtx||new (window.AudioContext||window.webkitAudioContext)();const o=beepCtx.createOscillator(),g=beepCtx.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(beepCtx.destination);o.start();o.stop(beepCtx.currentTime+.25)}catch{}}
+addEventListener('pointerdown',()=>{try{beepCtx=beepCtx||new (window.AudioContext||window.webkitAudioContext)()}catch{}},{once:true});
+async function sync(manual){
+ if(syncing||!API||!KEY)return;syncing=true;
+ try{
+  const j=await api('tout'),now=Date.now();
+  for(const k in pending)if(now-pending[k]>30000)delete pending[k];
+  const keep=(arr,loc)=>{const m=new Map(arr.map(o=>[o.id,o]));for(const id in pending){const l=loc.find(o=>o.id===id);if(l)m.set(id,l);else m.delete(id)}return [...m.values()]};
+  const fresh=keep(j.orders||[],orders);
+  let nwc=0;if(known){const nw=fresh.filter(o=>!known.has(o.id)&&!pending[o.id]);nwc=nw.length;if(nw.length){toast(nw.length===1?`Nouvelle commande #${nw[0].num} : ${nw[0].client}`:`${nw.length} nouvelles commandes`);beep()}}
+  known=new Set(fresh.map(o=>o.id));
+  orders=fresh;tickets=keep(j.tickets||[],tickets);cfg={...cfg,...(j.cfg||{})};lastSync=now;
+  const nb=orders.filter(o=>o.statut==='nouvelle').length;document.title=(nb?`(${nb}) `:'')+'Gestion des commandes';
+  refresh();if(manual&&!nwc)toast('Commandes à jour');
+ }catch(e){if(/clé/.test(e.message)){ls.set('cmd_key','');KEY='';login('Clé refusée. Vérifiez-la.')}else if(manual)toast('Connexion impossible : '+e.message)}
+ finally{syncing=false}
+}
+function login(msg){
+ $('l_api').value=API;$('l_api').closest('label').style.display=CONF.API_URL?'none':'';
+ $('lmsg').textContent=msg||'';$('ldlg').showModal();
+}
+$('lf').addEventListener('submit',async e=>{
+ e.preventDefault();API=$('l_api').value.trim()||CONF.API_URL;KEY=$('l_key').value.trim();
+ $('lmsg').textContent='Vérification…';
+ try{await api('tout');ls.set('cmd_key',KEY);if(!CONF.API_URL)ls.set('cmd_api',API);$('ldlg').close();known=null;sync()}
+ catch(er){$('lmsg').textContent='Échec : '+er.message}
+});
+$('ldlg').addEventListener('cancel',e=>e.preventDefault());
+go();
+if(!API||!KEY)login();else sync();
+setInterval(()=>{if(!document.hidden)sync()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+}
+</script>
+</body>
+</html>
