@@ -1,7 +1,8 @@
 /**
- * Récepteur de commandes — à coller dans Google Apps Script (Extensions > Apps Script
- * depuis une feuille Google Sheets vide). Gratuit, tourne dans votre compte Google.
+ * Récepteur de commandes — à coller dans Google Apps Script.
+ * Gratuit, tourne dans votre compte Google. Crée lui-même sa feuille « Commandes boutique ».
  *
+ * Sur https://script.google.com : Nouveau projet, puis :
  * 1. Collez tout ce fichier à la place du code existant, enregistrez.
  * 2. Choisissez la fonction « installer » en haut, cliquez sur Exécuter, autorisez.
  *    Votre clé d'administration s'affiche dans le journal d'exécution : gardez-la.
@@ -15,14 +16,28 @@ var ENTETES_CMD = ['ID', 'N°', 'Date', 'Client', 'Téléphone', 'Ville', 'Adres
 var COLS_TK = ['id', 'num', 'date', 'sujet', 'statut', 'data'];
 var ENTETES_TK = ['ID', 'N°', 'Date', 'Sujet', 'Statut', 'Données (ne pas modifier)'];
 
+function classeur_() {
+  var a = SpreadsheetApp.getActive();
+  if (a) return a;
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('FEUILLE');
+  if (id) return SpreadsheetApp.openById(id);
+  var n = SpreadsheetApp.create('Commandes boutique');
+  p.setProperty('FEUILLE', n.getId());
+  var def = n.getSheets()[0];
+  prepOnglet_(n, ONGLET_CMD, ENTETES_CMD);
+  if (def.getName() !== ONGLET_CMD) n.deleteSheet(def);
+  return n;
+}
+
 function installer() {
-  var ss = SpreadsheetApp.getActive();
+  var ss = classeur_();
   prepOnglet_(ss, ONGLET_CMD, ENTETES_CMD);
   prepOnglet_(ss, ONGLET_TK, ENTETES_TK);
   var p = PropertiesService.getScriptProperties();
   if (!p.getProperty('CLE')) p.setProperty('CLE', Utilities.getUuid().replace(/-/g, '').slice(0, 16));
   if (!p.getProperty('NUM')) p.setProperty('NUM', '1000');
   Logger.log('Installation terminée. Votre clé d\'administration : ' + p.getProperty('CLE'));
+  Logger.log('Vos commandes seront enregistrées ici : ' + ss.getUrl());
 }
 
 function prepOnglet_(ss, nom, entetes) {
@@ -103,7 +118,7 @@ function reserverNumeros_(n) {
 }
 
 function feuille_(nom) {
-  var ss = SpreadsheetApp.getActive();
+  var ss = classeur_();
   return ss.getSheetByName(nom) || prepOnglet_(ss, nom, nom === ONGLET_CMD ? ENTETES_CMD : ENTETES_TK);
 }
 
