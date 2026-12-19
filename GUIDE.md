@@ -10,17 +10,14 @@ Trois pièces, toutes gratuites :
 
 Une commande passée sur la page de vente apparaît dans l'application en moins de 20 secondes, avec un signal sonore, sans passer par aucune autre plateforme.
 
-## Étape 1 — Le récepteur Google (environ 10 minutes, une seule fois)
+## Étape 1 — Le récepteur Google (environ 10 minutes, une seule fois, possible depuis un iPhone)
 
-1. Ouvrez https://sheets.new : une nouvelle feuille Google Sheets se crée. Nommez-la « Commandes boutique ».
-2. Menu **Extensions → Apps Script**.
-3. Effacez le code affiché, collez tout le contenu du fichier `apps-script/Code.gs`, puis cliquez sur l'icône **Enregistrer**.
-4. En haut, choisissez la fonction **installer**, puis cliquez sur **Exécuter**. Google demande votre autorisation : choisissez votre compte, puis « Paramètres avancés » → « Accéder au projet » → « Autoriser ».
-5. En bas, le **journal d'exécution** affiche : « Votre clé d'administration : … ». **Notez cette clé** et ne la partagez avec personne : c'est le mot de passe de votre application.
-6. Cliquez sur **Déployer → Nouveau déploiement**. Roue dentée → **Application Web**.
-   - Exécuter en tant que : **Moi**
-   - Qui a accès : **Tout le monde**
-   - Cliquez sur **Déployer** et copiez l'**URL de l'application Web** (elle se termine par `/exec`).
+1. Dans Safari, ouvrez https://script.google.com et connectez-vous à votre compte Google. Sur iPhone : touchez « aA » dans la barre d'adresse → « Demander le site pour ordinateur ».
+2. Touchez **Nouveau projet**.
+3. Copiez le code du récepteur (fichier `apps-script/Code.gs`, ou la page « Code du récepteur » avec son bouton Copier). Dans le projet, effacez le code existant et collez. Touchez l'icône **Enregistrer** (disquette).
+4. En haut, choisissez la fonction **installer**, puis **Exécuter**. Autorisez : votre compte → « Paramètres avancés » → « Accéder au projet (non sécurisé) » → « Autoriser ». Le récepteur crée tout seul la feuille Google Sheets « Commandes boutique ».
+5. En bas, le **journal d'exécution** affiche « Votre clé d'administration : … ». **Notez cette clé** et ne la partagez avec personne : c'est le mot de passe de votre application.
+6. **Déployer → Nouveau déploiement** → roue dentée → **Application Web**. Exécuter en tant que : **Moi** ; Qui a accès : **Tout le monde**. **Déployer**, puis copiez l'**URL de l'application Web** (elle se termine par `/exec`).
 7. Envoyez cette URL à Claude, qui la place dans `config.js`. L'URL n'est pas secrète, la clé oui.
 
 ## Étape 2 — Mettre la boutique en ligne
