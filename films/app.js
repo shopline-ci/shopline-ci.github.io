@@ -61,7 +61,7 @@ function tmdb(path, params = {}, k = key()) {
 const fromTmdb = m => ({ id: 't/' + m.id, title: m.title, year: (m.release_date || '').slice(0, 4), img: m.poster_path && 'https://image.tmdb.org/t/p/w342' + m.poster_path });
 
 // Films anciens déclarés dans le domaine public sur Internet Archive.
-const FREE = 'collection:feature_films AND mediatype:movies AND licenseurl:*publicdomain* AND year:[1895 TO 1970]';
+const FREE = 'collection:feature_films AND mediatype:movies AND licenseurl:*publicdomain* AND year:[1895 TO 1970] AND NOT title:(sex OR nudist OR nudists OR nude OR naked OR teaserama OR varietease OR nazi)';
 async function archive(text, page = 1) {
   const words = (text || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().toLowerCase();
   const u = new URL('https://archive.org/advancedsearch.php');
