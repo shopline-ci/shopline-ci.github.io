@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Commandes">
-<meta name="theme-color" content="#3b927a">
+<meta name="theme-color" content="#5b43d3">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -16,14 +16,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f6f5,#101618);--card:light-dark(#fff,#1a2326);--soft:light-dark(#eef4f2,#212c2f);--ink:light-dark(#18262b,#e9f1ef);--mute:light-dark(#62737a,#9fb1b4);--line:light-dark(#dde7e4,#2c3a3e);--g:#2f9e78;--g2:light-dark(#1f7a5c,#5fd3a8);--red:light-dark(#b4232f,#ff7a84);--amber:#c58b00}
+:root{color-scheme:light dark;--bg:light-dark(#f6f6fc,#0f1022);--card:light-dark(#fff,#181a30);--soft:light-dark(#f0effb,#20223b);--ink:light-dark(#1c1b36,#ecebfb);--mute:light-dark(#6c6b88,#a7a6c4);--line:light-dark(#e5e4f3,#2d2f4c);--g:#5146d8;--g2:light-dark(#4338ca,#a5b4fc);--grad:linear-gradient(135deg,#8a1fc9 0%,#5b43d3 45%,#3f74d6 75%,#4a9ad8 100%);--red:light-dark(#b4232f,#ff7a84);--amber:#c58b00}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;cursor:pointer}
-button.pri{background:var(--g);border-color:var(--g);color:#fff}
+button.pri{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 4px 14px #5146d840}
 button.red{color:var(--red);border-color:var(--red)}
 button.sm{min-height:38px;padding:0 12px;font-size:15px}
 button:disabled{opacity:.45;cursor:default}
@@ -37,7 +37,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:700}
 p{margin:0}
 
 /* sidebar */
-#side{position:fixed;inset:0 auto 0 0;width:270px;background:linear-gradient(172deg,#5cc79b 0%,#3b927a 32%,#2d6560 66%,#26303d 100%);color:#fff;padding:20px 16px;overflow-y:auto;z-index:20;transition:transform .25s}
+#side{position:fixed;inset:0 auto 0 0;width:270px;background:linear-gradient(168deg,#4a9ad8 0%,#3f74d6 30%,#5b43d3 65%,#7a1fc4 100%);color:#fff;padding:20px 16px;overflow-y:auto;z-index:20;transition:transform .25s}
 #side .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;padding:4px 8px 16px}
 #side .brand b{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#ffffff30}
 #side h4{margin:18px 10px 8px;font-size:13px;letter-spacing:.14em;font-weight:700;display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #ffffff25}
@@ -47,14 +47,14 @@ p{margin:0}
 #side a svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #side a.on{background:#ffffff38;box-shadow:inset 4px 0 0 #fff}
 #side a:hover{background:#ffffff22}
-#side a em{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;background:#fff;color:#1f7a5c;border-radius:99px;padding:1px 9px}
+#side a em{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;background:#fff;color:#4338ca;border-radius:99px;padding:1px 9px}
 #veil{display:none;position:fixed;inset:0;background:#0007;z-index:15}
 .main{margin-left:270px;min-height:100%}
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px max(3vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .ttl{font-weight:700;font-size:18px;flex:1}
 #burger{display:none;padding:0 10px}
 #burger svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
-.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--g);color:#fff;font-weight:700;flex:none}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;font-weight:700;flex:none}
 #view{padding:20px max(3vw,16px) 60px;max-width:1300px}
 @media(max-width:900px){#side{transform:translateX(-100%);width:min(300px,86vw)}body.open #side{transform:none}body.open #veil{display:block}.main{margin-left:0}#burger{display:inline-grid;place-items:center}}
 @media(prefers-reduced-motion:reduce){#side{transition:none}}
@@ -72,7 +72,7 @@ p{margin:0}
 .kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:800;margin-top:4px}
 .kpi small{color:var(--mute);font-size:13px}
 .kpi.hot b{color:var(--red)}
-.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap;color:#fff}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 11px;border-radius:99px;white-space:nowrap;color:light-dark(color-mix(in srgb,var(--c) 85%,#000),color-mix(in srgb,var(--c) 55%,#fff));background:color-mix(in srgb,var(--c) 15%,transparent)}
 .pill.light{background:var(--soft);color:var(--ink)}
 .pipe{display:flex;height:30px;border-radius:10px;overflow:hidden;background:var(--soft)}
 .pipe div{display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;overflow:hidden}
@@ -224,14 +224,14 @@ dialog .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 {
 /* ---------- constantes ---------- */
 const ST=[
- {k:'nouvelle',l:'Nouvelle',c:'#0d7680'},
- {k:'injoignable',l:'Injoignable',c:'#c58b00'},
- {k:'confirmee',l:'À préparer',c:'#2b6cb0'},
- {k:'preparee',l:'Préparée',c:'#6b4fbb'},
- {k:'expediee',l:'En livraison',c:'#3949ab'},
- {k:'livree',l:'Livrée',c:'#1f8a4c'},
- {k:'retour',l:'Retournée',c:'#b4232f'},
- {k:'annulee',l:'Annulée',c:'#7a7f80'}];
+ {k:'nouvelle',l:'Nouvelle',c:'#ea6a0c'},
+ {k:'injoignable',l:'Injoignable',c:'#d4a106'},
+ {k:'confirmee',l:'À préparer',c:'#2f6fe4'},
+ {k:'preparee',l:'Préparée',c:'#7c3aed'},
+ {k:'expediee',l:'En livraison',c:'#1e3a8a'},
+ {k:'livree',l:'Livrée',c:'#16a34a'},
+ {k:'retour',l:'Retournée',c:'#db2777'},
+ {k:'annulee',l:'Annulée',c:'#dc2626'}];
 const SRC=[{k:'meta',l:'Meta',c:'#1877f2'},{k:'tiktok',l:'TikTok',c:'#222'},{k:'google',l:'Google',c:'#e37400'},{k:'whatsapp',l:'WhatsApp',c:'#1f8a4c'},{k:'autre',l:'Autre',c:'#7a7f80'}];
 const CONFIRMED=['confirmee','preparee','expediee','livree','retour'];
 const I={
@@ -255,8 +255,8 @@ const MENU=[
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stOf=k=>ST.find(s=>s.k===k)||ST[0],srcOf=k=>SRC.find(s=>s.k===k)||SRC[4];
-const pill=k=>{const s=stOf(k);return `<span class="pill" style="background:${s.c}">${s.l}</span>`};
-const spill=k=>{const s=srcOf(k);return `<span class="pill" style="background:${s.c}">${s.l}</span>`};
+const pill=k=>{const s=stOf(k);return `<span class="pill" style="--c:${s.c}">${s.l}</span>`};
+const spill=k=>{const s=srcOf(k);return `<span class="pill" style="--c:${s.c}">${s.l}</span>`};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const fmtD=t=>t?new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const day0=(d=new Date())=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
@@ -344,7 +344,7 @@ function counts(){
 }
 function drawMenu(){
  const c=counts();
- $('side').innerHTML=`<div class="brand"><b>${esc((cfg.shop||'M')[0].toUpperCase())}</b>${esc(cfg.shop||'Ma boutique')}</div>`+MENU.map(([h,items])=>`<h4>${h.toUpperCase()}</h4>`+items.map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}"><span class="ic"><svg viewBox="0 0 24 24">${I[k]}</svg></span>${l}${c[k]?`<em>${c[k]}</em>`:''}</a>`).join('')).join('');
+ $('side').innerHTML=`<div class="brand"><img src="icon-192.png" alt="" width="38" height="38" style="border-radius:11px;box-shadow:0 2px 8px #0003">${esc(cfg.shop||'Ma boutique')}</div>`+MENU.map(([h,items])=>`<h4>${h.toUpperCase()}</h4>`+items.map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}"><span class="ic"><svg viewBox="0 0 24 24">${I[k]}</svg></span>${l}${c[k]?`<em>${c[k]}</em>`:''}</a>`).join('')).join('');
  $('av').textContent=(cfg.shop||'MB').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
  $('camps').innerHTML=[...new Set(orders.map(o=>o.camp).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
  $('prods').innerHTML=[...new Set(orders.map(o=>o.produit).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
@@ -384,7 +384,7 @@ V.dashboard={t:'Tableau de bord',
   </div>
   <div class="grid g2" style="margin-top:16px">
    <div class="box"><h2>Performance</h2>
-    <div class="row" style="justify-content:space-between"><span class="pill" style="background:${okp?'#1f8a4c':'#b4232f'}">${cr==null?'Pas encore de données':okp?'Objectif atteint':'À améliorer'}</span><span class="note">Objectif de confirmation : ${tg} %</span></div>
+    <div class="row" style="justify-content:space-between"><span class="pill" style="--c:${okp?'#1f8a4c':'#b4232f'}">${cr==null?'Pas encore de données':okp?'Objectif atteint':'À améliorer'}</span><span class="note">Objectif de confirmation : ${tg} %</span></div>
     <div class="prog" style="margin:14px 0 6px"><div style="width:${Math.min(100,cr||0)}%;background:${okp?'#1f8a4c':'#c58b00'}"></div><i style="left:${Math.min(100,tg)}%"></i></div>
     <p class="note">${cr==null?'':`${conf} confirmée(s) sur ${dec} décidée(s).`} L'objectif se change dans Réglages.</p>
     <h2 style="margin-top:18px">Où en sont les commandes</h2>
@@ -392,9 +392,9 @@ V.dashboard={t:'Tableau de bord',
     <div class="legend">${ST.map(s=>`<span><i style="background:${s.c}"></i>${s.l} ${n(s.k)}</span>`).join('')}</div>
    </div>
    <div class="box"><h2>Commandes des 14 derniers jours</h2>
-    <div class="cols">${per.map(p=>`<div title="${new Date(p.d).toLocaleDateString('fr-FR')} : ${p.all} commande(s), ${p.ok} livrée(s)"><span style="height:${p.ok/mx*100}%;background:#1f8a4c"></span><span style="height:${(p.all-p.ok)/mx*100}%;background:#9fd6bf"></span></div>`).join('')}</div>
+    <div class="cols">${per.map(p=>`<div title="${new Date(p.d).toLocaleDateString('fr-FR')} : ${p.all} commande(s), ${p.ok} livrée(s)"><span style="height:${p.ok/mx*100}%;background:#1f8a4c"></span><span style="height:${(p.all-p.ok)/mx*100}%;background:#c9c4f3"></span></div>`).join('')}</div>
     <div class="axis">${per.map((p,i)=>`<span>${i%2?'':new Date(p.d).getDate()}</span>`).join('')}</div>
-    <div class="legend"><span><i style="background:#1f8a4c"></i>livrées</span><span><i style="background:#9fd6bf"></i>autres statuts</span></div>
+    <div class="legend"><span><i style="background:#1f8a4c"></i>livrées</span><span><i style="background:#c9c4f3"></i>autres statuts</span></div>
    </div>
   </div>
   <div class="grid g2" style="margin-top:16px">
@@ -581,7 +581,7 @@ V.tickets={t:'Tickets',
  fill(){
   const f=$('tkf').value,v=tickets.filter(t=>f==='all'||(f==='open'?t.statut!=='resolu':t.statut==='resolu')).sort((a,b)=>b.cree-a.cree);
   const TS={ouvert:['Ouvert','#b4232f'],encours:['En cours','#c58b00'],resolu:['Résolu','#1f8a4c']};
-  $('tklist').innerHTML=v.map(t=>`<div class="item ${t.id===tkCur?'sel':''}" data-act="tkpick" data-id="${esc(t.id)}" tabindex="0" style="cursor:pointer"><div class="a"><span>T-${esc(t.num)} · ${esc(t.sujet)}</span><span class="pill" style="background:${TS[t.statut]?.[1]||'#777'}">${TS[t.statut]?.[0]||''}</span></div><div class="m">${t.cmd?'Commande #'+esc(t.cmd)+' · ':''}priorité ${esc(t.prio)} · ${fmtD(t.cree)}</div></div>`).join('')||'<p class="note">Aucun ticket.</p>';
+  $('tklist').innerHTML=v.map(t=>`<div class="item ${t.id===tkCur?'sel':''}" data-act="tkpick" data-id="${esc(t.id)}" tabindex="0" style="cursor:pointer"><div class="a"><span>T-${esc(t.num)} · ${esc(t.sujet)}</span><span class="pill" style="--c:${TS[t.statut]?.[1]||'#777'}">${TS[t.statut]?.[0]||''}</span></div><div class="m">${t.cmd?'Commande #'+esc(t.cmd)+' · ':''}priorité ${esc(t.prio)} · ${fmtD(t.cree)}</div></div>`).join('')||'<p class="note">Aucun ticket.</p>';
   const t=tickets.find(x=>x.id===tkCur),keep=$('tk_reply')?.value||'';
   if(!t){$('tkdet').innerHTML='<div class="empty"><b>Choisissez un ticket</b><p>ou créez-en un nouveau.</p></div>';return}
   const o=orders.find(x=>String(x.num)===String(t.cmd));
@@ -778,7 +778,7 @@ setInterval(()=>{if(!document.hidden)sync()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 }
 </script>
-<button id="instBtn" type="button" style="display:none;position:fixed;right:16px;bottom:16px;z-index:9999;background:#3b927a;color:#fff;border:0;border-radius:999px;padding:14px 20px;font:600 16px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)">📲 Installer l'application</button>
+<button id="instBtn" type="button" style="display:none;position:fixed;right:16px;bottom:16px;z-index:9999;background:linear-gradient(135deg,#8a1fc9,#3f74d6);color:#fff;border:0;border-radius:999px;padding:14px 20px;font:600 16px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)">📲 Installer l'application</button>
 <script>
 (function(){var ev=null,b=document.getElementById('instBtn');
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;b.style.display='block';});
