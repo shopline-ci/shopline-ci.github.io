@@ -264,7 +264,19 @@ const since=p=>{p=+p;if(!p)return 0;const d=new Date();d.setHours(0,0,0,0);d.set
 const pct=(a,b)=>b?Math.round(a/b*100):null;
 const nid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const lastT=(o,s)=>{const h=(o.hist||[]).filter(x=>x.s===s);return h.length?h[h.length-1].t:0};
-const PERIODS='<option value="0">Toute la période</option><option value="1">Aujourd\'hui</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option>';
+const PERIODS='<option value="0">Toute la période</option><option value="1">Aujourd\'hui</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option><option value="y">Hier</option><option value="m">Ce mois-ci</option><option value="pm">Le mois dernier</option><option value="c">📅 Autres dates…</option>';
+const PER_IDS=['dper','aper','oper'];
+const dates=id=>`<span class="pdates" id="${id}_w" style="display:none;align-items:center;gap:6px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:4px;margin:0">Du <input type="date" id="${id}_a" style="width:auto"></label><label style="display:flex;align-items:center;gap:4px;margin:0">au <input type="date" id="${id}_b" style="width:auto"></label></span>`;
+function range(id){
+ const v=$(id)?.value||'0',day=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d};const t0=day(Date.now());
+ if(v==='y'){const a=new Date(t0);a.setDate(a.getDate()-1);return[a.getTime(),t0.getTime()]}
+ if(v==='m'){const a=new Date(t0);a.setDate(1);return[a.getTime(),Infinity]}
+ if(v==='pm'){const b=new Date(t0);b.setDate(1);const a=new Date(b);a.setMonth(a.getMonth()-1);return[a.getTime(),b.getTime()]}
+ if(v==='c'){const pa=$(id+'_a')?.value,pb=$(id+'_b')?.value;let a=pa?new Date(pa+'T00:00:00').getTime():0,b=pb?new Date(pb+'T00:00:00').getTime()+864e5:Infinity;if(a&&b!==Infinity&&a>=b){const x=a;a=b-864e5;b=x+864e5}return[a,b]}
+ return[since(v),Infinity];
+}
+const inR=(o,r)=>o.cree>=r[0]&&o.cree<r[1];
+function syncDates(){PER_IDS.forEach(i=>{const w=$(i+'_w');if(w)w.style.display=$(i).value==='c'?'inline-flex':'none'})}
 
 /* ---------- état ---------- */
 let orders=[],tickets=[],cfg={shop:'Ma boutique',cur:'FCFA',target:32,spend:{}};
@@ -333,10 +345,10 @@ const startBtns='<button class="pri" data-act="new">+ Nouvelle commande</button>
 
 /* Tableau de bord */
 V.dashboard={t:'Tableau de bord',
- shell:()=>`<div class="hd"><div><h1>Bonjour</h1></div><select id="dper" aria-label="Période" style="width:auto">${PERIODS}</select></div><div id="dbody"></div>`,
+ shell:()=>`<div class="hd"><div><h1>Bonjour</h1></div><div class="row" style="gap:8px;align-items:center;justify-content:flex-end"><select id="dper" aria-label="Période" style="width:auto">${PERIODS}</select>${dates('dper')}</div></div><div id="dbody"></div>`,
  fill(){
   if(!orders.length){$('dbody').innerHTML=emptyState('Aucune commande pour l’instant','Ajoutez votre première commande, importez un export de votre boutique, ou chargez des exemples pour découvrir l’application.',startBtns);return}
-  const s=since($('dper').value),v=orders.filter(o=>o.cree>=s),n=k=>v.filter(o=>o.statut===k).length;
+  const rg=range('dper'),v=orders.filter(o=>inR(o,rg)),n=k=>v.filter(o=>o.statut===k).length;
   const conf=v.filter(o=>CONFIRMED.includes(o.statut)).length,dec=conf+n('annulee'),cr=pct(conf,dec);
   const fin=n('livree')+n('retour'),dr=pct(n('livree'),fin);
   const ca=v.filter(o=>o.statut==='livree').reduce((a,o)=>a+(+o.prix||0),0),enc=v.filter(o=>o.statut==='expediee').reduce((a,o)=>a+(+o.prix||0),0);
@@ -456,7 +468,7 @@ async function ccAct(kind){
 /* Toutes les commandes */
 V.orders={t:'Toutes les commandes',
  shell:()=>`<div class="hd"><div><h1>Toutes les commandes</h1><p id="ocount"></p></div><div class="row"><button class="pri" data-act="new">+ Nouvelle commande</button><button data-act="import">Importer</button><button data-act="export">Exporter CSV</button></div></div>
- <div class="row" style="margin-bottom:12px"><input type="search" id="oq" placeholder="Client, téléphone, ville, produit, n°…" aria-label="Recherche"><select id="ost" aria-label="Statut"><option value="">Tous les statuts</option>${ST.map(s=>`<option value="${s.k}">${s.l}</option>`).join('')}</select><select id="osrc" aria-label="Source"><option value="">Toutes les sources</option>${SRC.map(s=>`<option value="${s.k}">${s.l}</option>`).join('')}</select><select id="oper" aria-label="Période">${PERIODS}</select></div>
+ <div class="row" style="margin-bottom:12px"><input type="search" id="oq" placeholder="Client, téléphone, ville, produit, n°…" aria-label="Recherche"><select id="ost" aria-label="Statut"><option value="">Tous les statuts</option>${ST.map(s=>`<option value="${s.k}">${s.l}</option>`).join('')}</select><select id="osrc" aria-label="Source"><option value="">Toutes les sources</option>${SRC.map(s=>`<option value="${s.k}">${s.l}</option>`).join('')}</select><select id="oper" aria-label="Période">${PERIODS}</select>${dates('oper')}</div>
  <div class="box tbl" id="otbl"></div>`,
  fill(){
   const v=filtered();
@@ -465,8 +477,8 @@ V.orders={t:'Toutes les commandes',
   $('otbl').innerHTML=`<table class="stack"><thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Téléphone</th><th>Ville</th><th>Produit</th><th class="num">Montant</th><th>Source</th><th>Statut</th></tr></thead><tbody>${v.slice(0,ordLimit).map(o=>`<tr data-act="open" data-id="${esc(o.id)}"><td>#${esc(o.num)}</td><td>${fmtD(o.cree)}</td><td>${esc(o.client)}</td><td>${esc(o.tel)}</td><td>${esc(o.ville)}</td><td>${esc(o.qte)}× ${esc(o.produit)}</td><td class="num">${esc(money(o.prix))}</td><td>${spill(o.source)}</td><td>${pill(o.statut)}</td></tr>`).join('')}</tbody></table>${v.length>ordLimit?`<div class="row" style="justify-content:center;margin-top:12px"><button data-act="more">Afficher plus (${v.length-ordLimit} restantes)</button></div>`:''}${v.length?'':'<p class="note" style="padding:12px">Aucun résultat pour ces filtres.</p>'}`;
  }};
 function filtered(){
- const q=($('oq')?.value||'').trim().toLowerCase(),st=$('ost')?.value,sr=$('osrc')?.value,s=since($('oper')?.value||0);
- return orders.filter(o=>(!st||o.statut===st)&&(!sr||o.source===sr)&&o.cree>=s&&(!q||[o.client,o.tel,o.ville,o.adr,o.produit,o.camp,o.num,'#'+o.num].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.cree-a.cree);
+ const q=($('oq')?.value||'').trim().toLowerCase(),st=$('ost')?.value,sr=$('osrc')?.value,rg=range('oper');
+ return orders.filter(o=>(!st||o.statut===st)&&(!sr||o.source===sr)&&inR(o,rg)&&(!q||[o.client,o.tel,o.ville,o.adr,o.produit,o.camp,o.num,'#'+o.num].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.cree-a.cree);
 }
 
 /* En préparation */
@@ -524,7 +536,7 @@ function download(filename,text,type){
 
 /* Publicités */
 V.ads={t:'Publicités',
- shell:()=>`<div class="hd"><div><h1>Publicités</h1><p>Quelle pub amène des commandes, et surtout des livraisons payées.</p></div><select id="aper" style="width:auto" aria-label="Période">${PERIODS}</select></div>
+ shell:()=>`<div class="hd"><div><h1>Publicités</h1><p>Quelle pub amène des commandes, et surtout des livraisons payées.</p></div><div class="row" style="gap:8px;align-items:center;justify-content:flex-end"><select id="aper" style="width:auto" aria-label="Période">${PERIODS}</select>${dates('aper')}</div></div>
  <div class="box tbl" style="margin-bottom:16px"><h2>Par source</h2><div id="asrc"></div></div>
  <div class="box tbl" style="margin-bottom:16px"><h2>Par campagne</h2><p class="note" style="margin-bottom:8px">Saisissez la dépense de chaque campagne (dans Meta ou TikTok Ads Manager) pour la même période : le coût par livraison et le retour sur dépense se calculent seuls.</p><div id="acamp"></div></div>
  <div class="grid g2">
@@ -539,7 +551,7 @@ V.ads={t:'Publicités',
   </div><div class="row" style="margin-top:12px"><button data-act="import">Importer un CSV</button></div></div>
  </div>`,
  fill(){
-  const s=since($('aper').value),v=orders.filter(o=>o.cree>=s);
+  const rg=range('aper'),v=orders.filter(o=>inR(o,rg));
   const stats=l=>{const c=l.filter(o=>CONFIRMED.includes(o.statut)).length,d=l.filter(o=>o.statut==='livree'),r=l.filter(o=>o.statut==='retour').length,ca=d.reduce((a,o)=>a+(+o.prix||0),0);return{n:l.length,c,d:d.length,r,ca,dec:c+l.filter(o=>o.statut==='annulee').length}};
   const sp=cfg.spend||{};
   const camps=[...new Set(v.map(o=>o.camp||''))].map(k=>{const l=v.filter(o=>(o.camp||'')===k),src=srcOf(Object.entries(l.reduce((a,o)=>(a[o.source]=(a[o.source]||0)+1,a),{})).sort((a,b)=>b[1]-a[1])[0]?.[0]);return{k,src,...stats(l),sp:+sp[k]||0}}).sort((a,b)=>b.n-a.n);
@@ -584,7 +596,7 @@ function go(){
  sel.clear();ordLimit=50;
  $('ttl').textContent=V[route].t;
  $('view').innerHTML=V[route].shell();
- const pf=ls.get('cmd_pf',{});['dper','aper','oper','ost','osrc'].forEach(i=>{if($(i)&&pf[i]!=null)$(i).value=pf[i]});
+ const pf=ls.get('cmd_pf',{});['dper','aper','oper','ost','osrc','dper_a','dper_b','aper_a','aper_b','oper_a','oper_b'].forEach(i=>{if($(i)&&pf[i]!=null)$(i).value=pf[i]});syncDates();
  document.body.classList.remove('open');
  refresh();scrollTo(0,0);
 }
@@ -710,7 +722,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('input',e=>{
  const id=e.target.id;
- if(['dper','aper','oper','ost','osrc','oq','lbf','tkf'].includes(id)){if(id!=='oq'){const pf=ls.get('cmd_pf',{});pf[id]=e.target.value;ls.set('cmd_pf',pf)}ordLimit=50;if(id==='lbf')sel.clear();refresh()}
+ if(['dper','aper','oper','ost','osrc','oq','lbf','tkf','dper_a','dper_b','aper_a','aper_b','oper_a','oper_b'].includes(id)){syncDates();if(id!=='oq'){const pf=ls.get('cmd_pf',{});pf[id]=e.target.value;ls.set('cmd_pf',pf)}ordLimit=50;if(id==='lbf')sel.clear();refresh()}
  if(id&&id.startsWith('ub_'))ubUpdate();
 });
 $('burger').onclick=()=>document.body.classList.add('open');
