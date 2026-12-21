@@ -261,6 +261,12 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const fmtD=t=>t?new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const day0=(d=new Date())=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 const since=p=>{p=+p;if(!p)return 0;const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(p-1));return d.getTime()};
+// Numéro au format WhatsApp international (Côte d'Ivoire par défaut : 225).
+function waNum(t){let d=String(t||'').trim();const plus=d.startsWith('+');d=d.replace(/\D/g,'');if(!d)return'';
+ if(plus)return d;if(d.startsWith('00'))return d.slice(2);const cc=String(cfg.cc||'225').replace(/\D/g,'');
+ if(d.startsWith(cc)&&d.length>10)return d;return cc+d}
+function waLink(o){const m=`Bonjour ${o.client||''}, ici ${cfg.shop&&cfg.shop!=='Ma boutique'?cfg.shop:'la boutique'}. Nous vous contactons pour votre commande n° ${o.num} : ${o.qte||1}× ${o.produit||''} (${money(o.prix)}). Pouvez-vous nous confirmer l'adresse de livraison : ${[o.ville,o.adr].filter(Boolean).join(', ')} ?`;
+ return 'https://wa.me/'+waNum(o.tel)+'?text='+encodeURIComponent(m)}
 const pct=(a,b)=>b?Math.round(a/b*100):null;
 const nid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const lastT=(o,s)=>{const h=(o.hist||[]).filter(x=>x.s===s);return h.length?h[h.length-1].t:0};
@@ -425,10 +431,10 @@ V.calls={t:'Centre d\'appels',
 function drawCard(){
  const o=orders.find(x=>x.id===ccCur),el=$('ccard');if(!el)return;
  if(!o){el.innerHTML=`<div class="empty"><b>Plus personne à appeler</b><p>Les nouvelles commandes apparaîtront ici automatiquement.</p></div>`;return}
- const tel=String(o.tel||'').replace(/[^\d+]/g,''),wa=tel.replace(/^\+/,'');
+ const tel=String(o.tel||'').replace(/[^\d+]/g,''),wa=waNum(o.tel);
  el.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">#${esc(o.num)} · ${esc(o.client)}</h2>${pill(o.statut)}</div>
  <p class="phone" style="margin:8px 0">${esc(o.tel||'Pas de numéro')}</p>
- <div class="row">${tel?`<a href="tel:${esc(tel)}"><button class="pri" type="button" tabindex="-1">Appeler</button></a><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener"><button type="button" tabindex="-1">WhatsApp</button></a>`:''}${spill(o.source)}<span class="note">${esc(o.camp||'')}</span></div>
+ <div class="row">${tel?`<a href="tel:${esc(tel)}"><button class="pri" type="button" tabindex="-1">Appeler</button></a><a href="${esc(waLink(o))}" target="_blank" rel="noopener"><button type="button" tabindex="-1" style="background:#25d366;color:#fff;border-color:#25d366">WhatsApp</button></a>`:''}${spill(o.source)}<span class="note">${esc(o.camp||'')}</span></div>
  <p class="note" style="margin:10px 0">${esc(o.qte)}× ${esc(o.produit)} · reçue ${fmtD(o.cree)}</p>
  <div class="f2">
   <label>Ville <input id="cc_ville" value="${esc(o.ville)}"></label>
@@ -581,12 +587,12 @@ V.tickets={t:'Tickets',
 
 /* Réglages */
 V.settings={t:'Réglages',
- shell:()=>`<div class="hd"><div><h1>Réglages</h1></div></div><div class="grid g2"><div class="box"><h2>Boutique</h2><div class="f2"><label>Nom de la boutique <input id="s_shop"></label><label>Devise <input id="s_cur"></label><label>Objectif de confirmation (%) <input id="s_target" type="number" min="0" max="100"></label></div><div class="row" style="margin-top:12px"><button class="pri" data-act="savecfg">Enregistrer</button></div></div>
+ shell:()=>`<div class="hd"><div><h1>Réglages</h1></div></div><div class="grid g2"><div class="box"><h2>Boutique</h2><div class="f2"><label>Nom de la boutique <input id="s_shop"></label><label>Devise <input id="s_cur"></label><label>Indicatif WhatsApp <input id="s_cc" inputmode="numeric" placeholder="225"></label><label>Objectif de confirmation (%) <input id="s_target" type="number" min="0" max="100"></label></div><div class="row" style="margin-top:12px"><button class="pri" data-act="savecfg">Enregistrer</button></div></div>
  <div class="box"><h2>Connexion</h2><p class="note" id="sconn" style="margin-bottom:12px"></p><div class="row"><a id="svente" target="_blank" rel="noopener">Ouvrir la page de vente</a><button class="sm" data-act="sync">Actualiser maintenant</button><button class="sm red" data-act="logout">Se déconnecter</button></div></div>
  <div class="box"><h2>Données</h2><p class="note" id="smode" style="margin-bottom:12px"></p><div class="row"><button data-act="demo">Charger 16 commandes d'exemple</button><button class="red" data-act="undemo">Supprimer les exemples</button><button data-act="export">Exporter toutes les commandes</button></div></div></div>`,
  fill(){
   if(document.activeElement?.closest?.('.f2'))return;
-  $('s_shop').value=cfg.shop||'';$('s_cur').value=cfg.cur||'';$('s_target').value=cfg.target??32;
+  $('s_shop').value=cfg.shop||'';$('s_cur').value=cfg.cur||'';$('s_cc').value=cfg.cc||'225';$('s_target').value=cfg.target??32;
   $('smode').textContent='Toutes les commandes sont enregistrées dans votre feuille Google Sheets « Commandes ». L’application se met à jour toute seule toutes les 20 secondes.';$('sconn').textContent='Récepteur : '+(API||'non configuré')+(lastSync?' · dernière mise à jour '+fmtD(lastSync):'');$('svente').href=venteURL();
  }};
 
@@ -709,7 +715,7 @@ document.addEventListener('click',async e=>{
   newticket:()=>$('tdlg').showModal(),tkpick:()=>{tkCur=id;refresh()},
   tkreply:async()=>{const t=tickets.find(x=>x.id===tkCur),txt=$('tk_reply').value.trim();if(!t||!txt)return;$('tk_reply').value='';await put('tickets',{...structuredClone(t),statut:t.statut==='ouvert'?'encours':t.statut,msgs:[...(t.msgs||[]),{t:Date.now(),txt}]}).catch(fail)},
   tkdel:async()=>{const t=tickets.find(x=>x.id===tkCur);if(!t)return;tkCur=null;await del('tickets',t.id).then(()=>toast('Ticket supprimé',()=>put('tickets',t)),fail)},
-  savecfg:async()=>{cfg={...cfg,shop:$('s_shop').value.trim()||'Ma boutique',cur:$('s_cur').value.trim(),target:+$('s_target').value||0};try{await saveCfg();toast('Réglages enregistrés')}catch(e){fail(e)}}
+  savecfg:async()=>{cfg={...cfg,shop:$('s_shop').value.trim()||'Ma boutique',cur:$('s_cur').value.trim(),cc:$('s_cc').value.replace(/\D/g,'')||'225',target:+$('s_target').value||0};try{await saveCfg();toast('Réglages enregistrés')}catch(e){fail(e)}}
  })[a]?.();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.item[data-act]'))e.target.click()});
