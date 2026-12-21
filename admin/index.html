@@ -271,7 +271,7 @@ const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 function isExped(o){const v=norm(o.ville);if(!v)return false;const t=' '+norm(o.ville+' '+(o.adr||''))+' ';return !ZONE_ABJ.some(z=>t.includes(' '+z+' ')||t.includes(' '+z))}
 function waLink(o){const art=`${(+o.qte||1)>1?o.qte+'× ':''}${o.produit||''}`,prix=money(o.prix);
  const m=isExped(o)
-  ?`Bonjour ${o.client||''}, votre commande de ${art} (${prix}) est prête.\nVous êtes hors d'Abidjan : elle vous sera envoyée par expédition. Nous vous envoyons les informations de l'expédition.\n\nPaiement à la réception`
+  ?`Bonjour ${o.client||''}, votre commande de ${art} (${prix}) est prête.\nVous êtes hors d'Abidjan : elle vous sera envoyée par expédition. Nous vous enverrons les conditions d'expédition.`
   :`Bonjour ${o.client||''}, votre commande de ${art} (${prix}) est prête.\nLe livreur pourra passer aujourd'hui pour effectuer la livraison.\n\nLivraison gratuite | Paiement à la réception`;
  return 'https://wa.me/'+waNum(o.tel)+'?text='+encodeURIComponent(m)}
 const pct=(a,b)=>b?Math.round(a/b*100):null;
