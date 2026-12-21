@@ -241,7 +241,15 @@ img{display:block;max-width:100%}
         var m=document.getElementById("merci");m.style.display="block";st.style.display="none";
         document.getElementById("merciTxt").textContent=(r.num?"Commande n° "+r.num+" · ":"")+PACKS[i].s+" · "+fmt(PACKS[i].p)+" FCFA à payer à la livraison.";
         zone.scrollIntoView({behavior:"smooth",block:"start"});
-        try{if(window.fbq&&!r.doublon)fbq("track","Purchase",{value:PACKS[i].p,currency:"XOF",content_name:PACKS[i].t});}catch(x){}
+        try{if(window.fbq&&!r.doublon){
+          // Correspondance avancée : Meta crypte ces données dans le navigateur avant de les envoyer.
+          var nz=function(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");};
+          var d=tel.replace(/\D/g,"");if(/^\+/.test(tel.trim())){}else if(d.indexOf("00")===0){d=d.slice(2);}else if(!(d.indexOf("225")===0&&d.length>10)){d="225"+d;}
+          var parts=nom.trim().split(/\s+/),um={ph:d,country:"ci"};
+          if(nz(parts[0]))um.fn=nz(parts[0]);if(parts.length>1&&nz(parts.slice(1).join("")))um.ln=nz(parts.slice(1).join(""));if(nz(ville))um.ct=nz(ville);
+          fbq("init",C.META_PIXEL_ID,um);
+          fbq("track","Purchase",{value:PACKS[i].p,currency:"XOF",content_name:PACKS[i].t,content_type:"product",num_items:1},{eventID:"cmd-"+(r.num||Date.now())});
+        }}catch(x){}
         try{if(window.ttq&&!r.doublon)ttq.track("PlaceAnOrder",{value:PACKS[i].p,currency:"XOF",content_name:PACKS[i].t});}catch(x){}
       })
       .catch(function(x){
