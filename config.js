@@ -1,7 +1,7 @@
 // Réglages communs à la page de vente et à l'application de gestion.
 window.BOUTIQUE = {
   // Adresse de votre récepteur Google Apps Script (se termine par /exec).
-  API_URL: "",
+  API_URL: "https://script.google.com/macros/s/AKfycbx_MwWKMgqdJRl94p_87wHEtCwef85uTmo4xl3gqBTH1zhH46-vqgV7dfEwt1_nfQ3R/exec",
   // Identifiants de vos pixels publicitaires (laissez vide si vous n'en avez pas encore).
   META_PIXEL_ID: "",
   TIKTOK_PIXEL_ID: "",
