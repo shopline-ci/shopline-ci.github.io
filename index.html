@@ -67,7 +67,7 @@ img{display:block;max-width:100%}
 .sec{padding:26px 0}
 .feat{display:grid;gap:14px}
 .feat .card{padding:0;overflow:hidden}
-.feat .card img{width:100%;height:170px;object-fit:cover}
+.feat .card img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
 .feat .tx{padding:14px 16px 16px}
 .feat h3{margin-bottom:4px}
 .feat p{margin:0;color:var(--muted);font-size:15.5px}
@@ -93,7 +93,7 @@ img{display:block;max-width:100%}
   <div class="video" id="video" hidden></div>
   <div class="gal">
     <div class="slides" id="slides" tabindex="0" aria-label="Photos du produit">
-      <figure><img src="img/p1.jpg" alt="Plats et saladiers couverts sur une table"></figure>
+      <figure><img src="img/p1.jpg" alt="Plats et saladiers couverts sur une table" width="720" height="720" fetchpriority="high"></figure>
       <figure><img src="img/p2.jpg" alt="Les sacs de conservation, plus grands et plus épais" loading="lazy"></figure>
       <figure><img src="img/p3.jpg" alt="Matière imperméable, sécurité et hygiène" loading="lazy"></figure>
       <figure><img src="img/p4.jpg" alt="Multi-fonctions : fruits et légumes couverts" loading="lazy"></figure>
@@ -105,10 +105,10 @@ img{display:block;max-width:100%}
     <div class="thumbs" id="thumbs">
       <button type="button" data-go="0" aria-current="true"><img src="img/p1-t.jpg" alt=""></button>
       <button type="button" data-go="1"><img src="img/p2-t.jpg" alt=""></button>
-      <button type="button" data-go="2"><img src="img/p3.jpg" alt="" loading="lazy"></button>
-      <button type="button" data-go="3"><img src="img/p4.jpg" alt="" loading="lazy"></button>
+      <button type="button" data-go="2"><img src="img/p3-t.jpg" alt="" loading="lazy"></button>
+      <button type="button" data-go="3"><img src="img/p4-t.jpg" alt="" loading="lazy"></button>
       <button type="button" data-go="4"><img src="img/p5-t.jpg" alt=""></button>
-      <button type="button" data-go="5"><img src="img/p6.jpg" alt="" loading="lazy"></button>
+      <button type="button" data-go="5"><img src="img/p6-t.jpg" alt="" loading="lazy"></button>
     </div>
   </div>
 </div>
@@ -182,7 +182,7 @@ img{display:block;max-width:100%}
   if(v){
     var yt=v.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
     if(yt){box.innerHTML='<iframe class="yt" src="https://www.youtube.com/embed/'+yt[1]+'?rel=0&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen title="Vidéo du produit"></iframe>';}
-    else{var el=document.createElement("video");el.src=v;el.controls=true;el.playsInline=true;el.muted=true;el.autoplay=true;el.loop=true;el.preload="metadata";el.poster=v.replace(/\.mp4$/i,".jpg");box.appendChild(el);}
+    else{var el=document.createElement("video");el.dataset.src=v;el.controls=true;el.playsInline=true;el.muted=true;el.autoplay=true;el.loop=true;el.preload="metadata";el.poster=v.replace(/\.mp4$/i,".jpg");box.appendChild(el);var go=function(){el.src=el.dataset.src;var pr=el.play();if(pr&&pr.catch)pr.catch(function(){});};if(document.readyState==="complete")setTimeout(go,50);else addEventListener("load",function(){setTimeout(go,50);});}
     box.hidden=false;
   }
   /* --- vidéos du bas : chargées et lancées seulement quand le client arrive dessus --- */
