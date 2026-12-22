@@ -27,7 +27,7 @@ img{display:block;max-width:100%}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:14px;background:#fff;scrollbar-width:none}
 .slides::-webkit-scrollbar{display:none}
 .slides>figure{margin:0;min-width:100%;flex:0 0 100%;scroll-snap-align:center}
-.slides img{width:100%;height:auto;aspect-ratio:9/16;max-height:85vh;object-fit:cover}
+.slides img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
 .nav{position:absolute;top:calc(50% - 40px);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--navy);font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 1px 6px rgba(23,33,77,.18)}
 .nav.p{left:8px}.nav.n{right:8px}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
@@ -65,10 +65,10 @@ img{display:block;max-width:100%}
 .safe div{flex:1;background:#f6f8fc;border-radius:10px;padding:12px 8px}
 .safe svg{width:22px;height:22px;display:block;margin:0 auto 6px;color:var(--muted)}
 .sec{padding:26px 0}
-.feat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.feat{display:grid;gap:14px}
 .feat .card{padding:0;overflow:hidden}
-.feat .card img{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
-.feat .tx{padding:10px 12px 14px}
+.feat .card img{width:100%;height:170px;object-fit:cover}
+.feat .tx{padding:14px 16px 16px}
 .feat h3{margin-bottom:4px}
 .feat p{margin:0;color:var(--muted);font-size:15.5px}
 .faq .card{padding:4px 16px}
@@ -93,12 +93,12 @@ img{display:block;max-width:100%}
   <div class="video" id="video" hidden></div>
   <div class="gal">
     <div class="slides" id="slides" tabindex="0" aria-label="Photos du produit">
-      <figure><img src="img/v1.jpg" alt="Plats et saladiers couverts sur une table"></figure>
-      <figure><img src="img/v2.jpg" alt="Les sacs de conservation, plus grands et plus épais" loading="lazy"></figure>
-      <figure><img src="img/v3.jpg" alt="Matière imperméable, sécurité et hygiène" loading="lazy"></figure>
-      <figure><img src="img/v4.jpg" alt="Multi-fonctions : fruits et légumes couverts" loading="lazy"></figure>
-      <figure><img src="img/v5.jpg" alt="Assiette de tomates couverte" loading="lazy"></figure>
-      <figure><img src="img/v6.jpg" alt="Utilisation en cuisine au quotidien" loading="lazy"></figure>
+      <figure><img src="img/p1.jpg" alt="Plats et saladiers couverts sur une table"></figure>
+      <figure><img src="img/p2.jpg" alt="Les sacs de conservation, plus grands et plus épais" loading="lazy"></figure>
+      <figure><img src="img/p3.jpg" alt="Matière imperméable, sécurité et hygiène" loading="lazy"></figure>
+      <figure><img src="img/p4.jpg" alt="Multi-fonctions : fruits et légumes couverts" loading="lazy"></figure>
+      <figure><img src="img/p5.jpg" alt="Assiette de tomates couverte" loading="lazy"></figure>
+      <figure><img src="img/p6.jpg" alt="Utilisation en cuisine au quotidien" loading="lazy"></figure>
     </div>
     <button class="nav p" id="prev" type="button" aria-label="Photo précédente">‹</button>
     <button class="nav n" id="next" type="button" aria-label="Photo suivante">›</button>
@@ -149,10 +149,10 @@ img{display:block;max-width:100%}
 <div class="sec"><div class="wrap">
   <h2 style="margin-bottom:14px">Pourquoi les clients les adorent</h2>
   <div class="feat">
-    <div class="card"><img src="img/v2.jpg" alt="Sac de conservation étiré, plus grand et plus épais" loading="lazy"><div class="tx"><h3>Plus grand et plus épais</h3><p>Posé à plat, il s'adapte aux assiettes, bols, plats et saladiers de toutes les formes et toutes les tailles.</p></div></div>
-    <div class="card"><img src="img/v3.jpg" alt="Matière imperméable et sans odeur" loading="lazy"><div class="tx"><h3>Sécurité et hygiène</h3><p>Matière alimentaire non toxique et inodore. Imperméable, elle empêche efficacement les aliments de se mouiller.</p></div></div>
-    <div class="card"><img src="img/v4.jpg" alt="Fruits et légumes couverts" loading="lazy"><div class="tx"><h3>Multi-fonctions</h3><p>Frigo, congélateur, provisions du marché, fruits entamés, pique-nique et cérémonies : ils servent partout.</p></div></div>
-    <div class="card"><img src="img/v6.jpg" alt="Utilisation en cuisine" loading="lazy"><div class="tx"><h3>Réutilisables</h3><p>Un rinçage à l'eau, on laisse sécher, et le sac repart pour un tour. Vous économisez chaque mois.</p></div></div>
+    <div class="card"><img src="img/p2.jpg" alt="Sac de conservation étiré, plus grand et plus épais" loading="lazy"><div class="tx"><h3>Plus grand et plus épais</h3><p>Posé à plat, il s'adapte aux assiettes, bols, plats et saladiers de toutes les formes et toutes les tailles.</p></div></div>
+    <div class="card"><img src="img/p3.jpg" alt="Matière imperméable et sans odeur" loading="lazy"><div class="tx"><h3>Sécurité et hygiène</h3><p>Matière alimentaire non toxique et inodore. Imperméable, elle empêche efficacement les aliments de se mouiller.</p></div></div>
+    <div class="card"><img src="img/p4.jpg" alt="Fruits et légumes couverts" loading="lazy"><div class="tx"><h3>Multi-fonctions</h3><p>Frigo, congélateur, provisions du marché, fruits entamés, pique-nique et cérémonies : ils servent partout.</p></div></div>
+    <div class="card"><img src="img/p6.jpg" alt="Utilisation en cuisine" loading="lazy"><div class="tx"><h3>Réutilisables</h3><p>Un rinçage à l'eau, on laisse sécher, et le sac repart pour un tour. Vous économisez chaque mois.</p></div></div>
   </div>
 </div></div>
 
