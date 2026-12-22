@@ -82,6 +82,7 @@ img{display:block;max-width:100%}
 .sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fffffff0;box-shadow:0 -2px 12px rgba(23,33,77,.12);display:none;z-index:5}
 .sticky .go{max-width:592px;margin:0 auto;padding:14px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.recap{text-align:left;margin:14px auto;max-width:420px;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden}.recap div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:15px}.recap div+div{border-top:1px solid #eef0f3}.recap span{color:#6b7280}.recap b{text-align:right}
 </style>
 </head>
 <body>
@@ -138,8 +139,8 @@ img{display:block;max-width:100%}
   <div class="merci" id="merci" role="status">
     <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>Merci, votre commande est enregistrée</h2>
-    <p id="merciTxt"></p>
-    <p>Un conseiller vous appelle très vite pour confirmer la livraison. Gardez votre téléphone près de vous.</p>
+    <div id="merciTxt" class="recap"></div>
+    <p>Vous serez contacté <b>aujourd’hui ou demain</b> pour la livraison. Gardez votre téléphone près de vous.</p>
   </div>
   <div class="safe"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 16V5.5h12V16"/><path d="M13.5 8.5H18l4 3.5V16h-8.5"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg>Livraison gratuite<br>et rapide</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10.5h20"/><path d="M6 15h4"/></svg>Paiement à<br>la livraison</div></div>
 </div></div>
@@ -239,7 +240,11 @@ img{display:block;max-width:100%}
         if(!r.ok){throw new Error(r.erreur||"refus");}
         document.getElementById("zoneform").style.display="none";
         var m=document.getElementById("merci");m.style.display="block";st.style.display="none";
-        document.getElementById("merciTxt").textContent=(r.num?"Commande n° "+r.num+" · ":"")+PACKS[i].s+" · "+fmt(PACKS[i].p)+" FCFA à payer à la livraison.";
+        var zn=function(t){return " "+String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";};
+        var ZA=["abidjan","abobo","adjame","attecoube","cocody","koumassi","marcory","plateau","port bouet","treichville","yopougon","yop","anyama","bingerville","songon","bassam","riviera","angre","palmeraie","bietry","zone 4","vridi","niangon","gonzague","akouedo","faya"];
+        var vz=zn(ville+" "+adr),loc=ZA.some(function(z){return vz.indexOf(" "+z)>=0;});
+        var rc=document.getElementById("merciTxt"),li=function(k,v){var d=document.createElement("div");var a=document.createElement("span");a.textContent=k;var b=document.createElement("b");b.textContent=v;d.appendChild(a);d.appendChild(b);rc.appendChild(d);};
+        rc.textContent="";li("Article","Sacs de conservation");li("Quantité",PACKS[i].t.split("— ")[1]||PACKS[i].s);li("Prix",fmt(PACKS[i].p)+" FCFA");li("Livraison",ville+(adr?", "+adr:""));li("Paiement",loc?"À la livraison":"Conditions d’expédition envoyées par téléphone");
         zone.scrollIntoView({behavior:"smooth",block:"start"});
         try{if(window.fbq&&!r.doublon){
           // Correspondance avancée : Meta crypte ces données dans le navigateur avant de les envoyer.
