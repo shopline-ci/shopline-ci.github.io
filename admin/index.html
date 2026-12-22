@@ -260,6 +260,8 @@ dialog .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .note{font-size:14px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
 /* finitions */
+.oa .rs{display:flex;align-items:center;gap:6px;width:auto;border-radius:99px;padding:0 13px 0 10px;font-size:12.5px;white-space:nowrap}
+@media(max-width:700px){.ot.tr thead{display:none}.ot.tr tbody tr{grid-template-columns:minmax(0,1fr) auto}.ot.tr td{grid-column:1/-1}.ot.tr td.am{grid-column:1}.ot.tr td.st{grid-column:2}.oa .rs{width:auto;font-size:14px;padding:0 16px 0 13px}}
 input,select,textarea{color:var(--ink);font-weight:500}
 .note{overflow-wrap:anywhere}
 .item{border-radius:12px;box-shadow:0 2px 6px #0f172a0d,0 0 0 1px var(--line)}.item.sel{box-shadow:0 0 0 2px var(--g)}
@@ -364,6 +366,8 @@ const ST=[
  {k:'retour',l:'Retournée',c:'#db2777'},
  {k:'annulee',l:'Annulée',c:'#dc2626'}];
 const SRC=[{k:'meta',l:'Meta',c:'#1877f2'},{k:'tiktok',l:'TikTok',c:'#222'},{k:'google',l:'Google',c:'#e37400'},{k:'whatsapp',l:'WhatsApp',c:'#1f8a4c'},{k:'autre',l:'Autre',c:'#7a7f80'}];
+// Hors liste ST : ces deux états ne se choisissent pas à la main.
+const STX=[{k:'supprimee',l:'Supprimée',c:'#64748b'},{k:'restauree',l:'Restaurée',c:'#0c9f7c'}];
 const CONFIRMED=['confirmee','preparee','expediee','livree','retour'];
 const I={
  dashboard:'<circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/><circle cx="12" cy="12" r="1.2"/>',
@@ -372,20 +376,21 @@ const I={
  orders:'<rect x="4" y="4" width="5" height="5" rx="1"/><rect x="4" y="15" width="5" height="5" rx="1"/><path d="M13 6h7M13 9h5M13 17h7M13 20h5"/>',
  prep:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
  prepared:'<path d="M11 3l7 4v4M4 7l7-4M4 7v9l7 4M4 7l7 4 7-4M11 11v9"/><path d="M14 18h7M18 15l3 3-3 3"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
  labels:'<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><rect x="7" y="14" width="10" height="6" rx="1"/>',
  ads:'<path d="M4 10v4h3l8 4V6l-8 4z"/><path d="M18.5 9a4 4 0 010 6"/>',
  tickets:'<path d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
 const MENU=[
  ['Opérations',[['dashboard','Tableau de bord'],['workspace','Mon espace'],['calls','Centre d\'appels']]],
- ['Expédition',[['orders','Toutes les commandes'],['prep','En préparation'],['prepared','Préparées'],['labels','Étiquettes']]],
+ ['Expédition',[['orders','Toutes les commandes'],['trash','Commandes supprimées'],['prep','En préparation'],['prepared','Préparées'],['labels','Étiquettes']]],
  ['Publicité',[['ads','Publicités']]],
  ['Support',[['tickets','Tickets'],['settings','Réglages']]]];
 
 /* ---------- utilitaires ---------- */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const stOf=k=>ST.find(s=>s.k===k)||ST[0],srcOf=k=>SRC.find(s=>s.k===k)||SRC[4];
+const stOf=k=>ST.find(s=>s.k===k)||STX.find(s=>s.k===k)||ST[0],srcOf=k=>SRC.find(s=>s.k===k)||SRC[4];
 const pill=k=>{const s=stOf(k);return `<span class="pill" style="--c:${s.c}">${s.l}</span>`};
 const spill=k=>{const s=srcOf(k);return `<span class="pill" style="--c:${s.c}">${s.l}</span>`};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -423,7 +428,7 @@ const inR=(o,r)=>o.cree>=r[0]&&o.cree<r[1];
 function syncDates(){PER_IDS.forEach(i=>{const w=$(i+'_w');if(w)w.style.display=$(i).value==='c'?'inline-flex':'none'})}
 
 /* ---------- état ---------- */
-let orders=[],tickets=[],cfg={shop:'Ma boutique',cur:'FCFA',target:32,spend:{}};
+let orders=[],trash=[],tickets=[],cfg={shop:'Ma boutique',cur:'FCFA',target:32,spend:{}};
 let db=null,local=false,route='dashboard',undoFn=null,tTimer,editing=null;
 let ccCur=null,sel=new Set(),prTab='ship',tkCur=null,ordLimit=50,dlApi;
 const money=n=>Math.round(n||0).toLocaleString('fr-FR')+' '+(cfg.cur||'');
@@ -436,7 +441,10 @@ async function api(action,extra={}){
  const j=await r.json();if(!j.ok)throw new Error(j.erreur==='cle'?'clé d’accès refusée':j.erreur||'erreur');return j;
 }
 async function put(col,o){
- const arr=col==='orders'?orders:tickets,i=arr.findIndex(x=>x.id===o.id);i<0?arr.push(o):arr[i]=o;
+ // Une commande supprimée reste dans la feuille (statut « supprimee ») et passe dans la corbeille.
+ const del=col==='orders'&&o.statut==='supprimee',arr=col!=='orders'?tickets:del?trash:orders;
+ if(col==='orders'){const other=del?orders:trash,j=other.findIndex(x=>x.id===o.id);if(j>=0)other.splice(j,1)}
+ const i=arr.findIndex(x=>x.id===o.id);i<0?arr.push(o):arr[i]=o;
  pending[o.id]=Date.now();refresh();
  try{await api(col==='orders'?'majCommande':'majTicket',{o})}catch(e){delete pending[o.id];sync();throw e}
 }
@@ -444,6 +452,13 @@ async function del(col,id){
  if(col==='orders')orders=orders.filter(o=>o.id!==id);else tickets=tickets.filter(o=>o.id!==id);
  pending[id]=Date.now();refresh();
  try{await api(col==='orders'?'suppCommande':'suppTicket',{id})}catch(e){delete pending[id];sync();throw e}
+}
+async function toTrash(o){const t=Date.now();await put('orders',{...structuredClone(o),avant:o.statut,suppr:t,statut:'supprimee',hist:[...(o.hist||[]),{s:'supprimee',t}]})}
+async function restore(id){
+ const o=trash.find(x=>x.id===id);if(!o)return;
+ const n=structuredClone(o),to=ST.some(s=>s.k===o.avant)?o.avant:'nouvelle';delete n.avant;delete n.suppr;
+ n.statut=to;n.hist=[...(o.hist||[]),{s:'restauree',t:Date.now()}];
+ try{await put('orders',n);toast(`#${o.num} restaurée → ${stOf(to).l}`,()=>put('orders',o))}catch(e){fail(e)}
 }
 async function saveCfg(){refresh();await api('majConfig',{cfg})}
 async function newNums(n=1){return (await api('numero',{n})).num}
@@ -678,14 +693,27 @@ V.orders={t:'Toutes les commandes',
  }};
 function viewOrder(o){
  if(!o)return;
- const L=[['Client',esc(o.client)],['Téléphone',esc(o.tel)],['Adresse',esc(adrOf(o))],['Montant',esc(money(o.prix))],['Source',spill(o.source)+' '+esc(o.camp||'')],['Livreur',esc(o.livreur)],['Commentaire',esc(o.notes)],['Motif',o.statut==='annulee'?esc(o.raison):''],['Créée le',fmtN(o.cree)],['Historique',(o.hist||[]).map(h=>esc(stOf(h.s).l)+' · '+fmtN(h.t)).join('<br>')],['Appels',(o.calls||[]).map(c=>esc(c.r)+' · '+fmtN(c.t)).join('<br>')]];
- $('vbody').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Commande #${esc(o.num)}</h2>${pill(o.statut)}</div>${prodCell(o)}<dl>${L.filter(x=>x[1]).map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl><div class="row" style="justify-content:flex-end">${waNum(o.tel)?`<a href="${esc(waLink(o))}" target="_blank" rel="noopener">WhatsApp</a>`:''}<span style="flex:1"></span><button data-act="vclose">Fermer</button><button class="pri" data-act="vedit" data-id="${esc(o.id)}">Modifier</button></div>`;
+ const L=[['Client',esc(o.client)],['Téléphone',esc(o.tel)],['Adresse',esc(adrOf(o))],['Montant',esc(money(o.prix))],['Source',spill(o.source)+' '+esc(o.camp||'')],['Livreur',esc(o.livreur)],['Commentaire',esc(o.notes)],['Motif',o.statut==='annulee'?esc(o.raison):''],['Avant suppression',o.statut==='supprimee'?pill(o.avant):''],['Créée le',fmtN(o.cree)],['Supprimée le',o.statut==='supprimee'?fmtN(delT(o)):''],['Historique',(o.hist||[]).map(h=>esc(stOf(h.s).l)+' · '+fmtN(h.t)).join('<br>')],['Appels',(o.calls||[]).map(c=>esc(c.r)+' · '+fmtN(c.t)).join('<br>')]];
+ $('vbody').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Commande #${esc(o.num)}</h2>${pill(o.statut)}</div>${prodCell(o)}<dl>${L.filter(x=>x[1]).map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl><div class="row" style="justify-content:flex-end">${waNum(o.tel)?`<a href="${esc(waLink(o))}" target="_blank" rel="noopener">WhatsApp</a>`:''}<span style="flex:1"></span><button data-act="vclose">Fermer</button>${o.statut==='supprimee'?`<button class="pri" data-act="restore" data-id="${esc(o.id)}">Restaurer</button>`:`<button class="pri" data-act="vedit" data-id="${esc(o.id)}">Modifier</button>`}</div>`;
  if(!$('vdlg').open)$('vdlg').showModal();
 }
 function filtered(){
  const q=($('oq')?.value||'').trim().toLowerCase(),st=$('ost')?.value,sr=$('osrc')?.value,rg=range('oper');
  return orders.filter(o=>(!st||o.statut===st)&&(!sr||o.source===sr)&&inR(o,rg)&&(!q||[o.client,o.tel,o.ville,o.adr,o.produit,o.camp,o.num,'#'+o.num].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.cree-a.cree);
 }
+
+/* Commandes supprimées */
+const delT=o=>+o.suppr||lastT(o,'supprimee')||0;
+V.trash={t:'Commandes supprimées',
+ shell:()=>`<div class="hd"><div><h1>Commandes supprimées</h1><p id="tcount"></p></div></div><div class="row" style="margin-bottom:12px"><input type="search" id="tq" placeholder="Client, téléphone, ville, produit, n°…" aria-label="Recherche"></div><div class="ob"><div class="tbl" id="ttbl"></div></div>`,
+ fill(){
+  const q=$('tq').value.trim().toLowerCase(),v=trash.filter(o=>!q||[o.client,o.tel,o.ville,o.adr,o.produit,'#'+o.num].join(' ').toLowerCase().includes(q)).sort((a,b)=>delT(b)-delT(a)),pg=v.slice(0,ordLimit);
+  $('tcount').textContent=trash.length?`${trash.length} commande(s) supprimée(s), la plus récente en premier`:'';
+  if(!trash.length){$('ttbl').innerHTML=emptyState('Aucune commande supprimée','Les commandes que vous supprimez apparaîtront ici. Vous pourrez les revoir ou les restaurer.');return}
+  const x=$('ttbl').scrollLeft;
+  $('ttbl').innerHTML=`<table class="ot tr"><thead><tr>${['Produits','Destinataire','Adresse','Montant','Statut avant','Créée le','Supprimée le','Actions'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${pg.map(o=>`<tr data-act="view" data-id="${esc(o.id)}"><td>${prodCell(o)}</td><td class="rc">${esc(o.client)}<br>${esc(o.tel)}</td><td class="cut" title="${esc(adrOf(o))}">${esc(adrOf(o))}</td><td class="am">${amount(o.prix)}</td><td class="st">${pill(o.avant)}</td><td class="dt" data-t="Créée le">${fmtN(o.cree)}</td><td class="dt" data-t="Supprimée le">${fmtN(delT(o))}</td><td><div class="oa"><button data-act="view" data-id="${esc(o.id)}" style="--c:#16a34a" aria-label="Voir" title="Voir">${ico('eye')}</button><button class="rs" data-act="restore" data-id="${esc(o.id)}" style="--c:#0c9f7c">${ico('back')} Restaurer</button></div></td></tr>`).join('')}</tbody></table>${v.length>ordLimit?`<div class="row" style="justify-content:center;margin-top:12px"><button data-act="more">Afficher plus (${v.length-ordLimit} restantes)</button></div>`:''}${v.length?'':'<p class="note" style="padding:12px">Aucun résultat.</p>'}`;
+  $('ttbl').scrollLeft=x;
+ }};
 
 /* En préparation */
 V.prep={t:'En préparation',
@@ -830,7 +858,7 @@ $('f').addEventListener('submit',async e=>{
  try{await put('orders',o);toast(editing?`#${o.num} mise à jour`:`Commande #${o.num} ajoutée`);$('f').reset()}catch(e){fail(e)}
 });
 $('f_cancel').onclick=()=>$('dlg').close();
-$('f_del').onclick=async()=>{const o=editing;if(!o)return;$('dlg').close();try{await del('orders',o.id);toast(`#${o.num} supprimée`,()=>put('orders',o))}catch(e){fail(e)}};
+$('f_del').onclick=async()=>{const o=editing;if(!o)return;$('dlg').close();try{await toTrash(o);toast(`#${o.num} supprimée`,()=>put('orders',o))}catch(e){fail(e)}};
 
 /* tickets */
 $('tf').addEventListener('submit',async e=>{
@@ -902,7 +930,8 @@ document.addEventListener('click',async e=>{
   new:()=>openForm(),import:()=>{$('impmsg').textContent='';$('idlg').showModal()},demo:loadDemo,export:exportCSV,
   undemo:async()=>{const d=orders.filter(o=>o.demo);for(const o of d)await del('orders',o.id).catch(fail);toast(d.length+' exemple(s) supprimé(s)')},
   sync:()=>sync(true),logout:()=>{ls.set('cmd_key','');location.reload()},
-  view:()=>viewOrder(orders.find(o=>o.id===id)),vclose:()=>$('vdlg').close(),vedit:()=>{$('vdlg').close();openForm(orders.find(o=>o.id===id))},
+  restore:()=>{$('vdlg').close();restore(id)},
+  view:()=>viewOrder([...orders,...trash].find(o=>o.id===id)),vclose:()=>$('vdlg').close(),vedit:()=>{$('vdlg').close();openForm(orders.find(o=>o.id===id))},
   cols:()=>{colOpen=!colOpen;$('colm').hidden=!colOpen},unsel:()=>{sel.clear();refresh()},
   obulk:()=>{const to=$('bst').value,n=sel.size;if(confirm(`Passer ${n} commande(s) en « ${stOf(to).l} » ?`))bulk([...sel],to)},
   open:()=>openForm(orders.find(o=>o.id===id)),more:()=>{ordLimit+=50;refresh()},
@@ -935,7 +964,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('input',e=>{
  const id=e.target.id;
- if(['dper','aper','oper','ost','osrc','oq','lbf','tkf','dper_a','dper_b','aper_a','aper_b','oper_a','oper_b'].includes(id)){syncDates();if(id!=='oq'){const pf=ls.get('cmd_pf',{});pf[id]=e.target.value;ls.set('cmd_pf',pf)}ordLimit=50;if(id==='lbf')sel.clear();refresh()}
+ if(['dper','aper','oper','ost','osrc','oq','tq','lbf','tkf','dper_a','dper_b','aper_a','aper_b','oper_a','oper_b'].includes(id)){syncDates();if(id!=='oq'&&id!=='tq'){const pf=ls.get('cmd_pf',{});pf[id]=e.target.value;ls.set('cmd_pf',pf)}ordLimit=50;if(id==='lbf')sel.clear();refresh()}
  if(id&&id.startsWith('ub_'))ubUpdate();
 });
 $('burger').onclick=()=>{if(innerWidth>900){const w=document.documentElement.classList.toggle('wide');try{localStorage.setItem('cmd_menu',w?'large':'')}catch{}}else document.body.classList.add('open')};
@@ -954,10 +983,10 @@ async function sync(manual){
   const j=await api('tout'),now=Date.now();
   for(const k in pending)if(now-pending[k]>30000)delete pending[k];
   const keep=(arr,loc)=>{const m=new Map(arr.map(o=>[o.id,o]));for(const id in pending){const l=loc.find(o=>o.id===id);if(l)m.set(id,l);else m.delete(id)}return [...m.values()]};
-  const fresh=keep(j.orders||[],orders);
-  let nwc=0;if(known){const nw=fresh.filter(o=>!known.has(o.id)&&!pending[o.id]);nwc=nw.length;if(nw.length){toast(nw.length===1?`Nouvelle commande #${nw[0].num} : ${nw[0].client}`:`${nw.length} nouvelles commandes`);beep()}}
+  const fresh=keep(j.orders||[],[...orders,...trash]);
+  let nwc=0;if(known){const nw=fresh.filter(o=>!known.has(o.id)&&!pending[o.id]&&o.statut!=='supprimee');nwc=nw.length;if(nw.length){toast(nw.length===1?`Nouvelle commande #${nw[0].num} : ${nw[0].client}`:`${nw.length} nouvelles commandes`);beep()}}
   known=new Set(fresh.map(o=>o.id));
-  orders=fresh;tickets=keep(j.tickets||[],tickets);cfg={...cfg,...(j.cfg||{})};lastSync=now;
+  orders=fresh.filter(o=>o.statut!=='supprimee');trash=fresh.filter(o=>o.statut==='supprimee');tickets=keep(j.tickets||[],tickets);cfg={...cfg,...(j.cfg||{})};lastSync=now;
   const nb=orders.filter(o=>o.statut==='nouvelle').length;document.title=(nb?`(${nb}) `:'')+'Gestion des commandes';
   refresh();if(manual&&!nwc)toast('Commandes à jour');
  }catch(e){if(/clé/.test(e.message)){ls.set('cmd_key','');KEY='';login('Clé refusée. Vérifiez-la.')}else if(manual)toast('Connexion impossible : '+e.message)}
