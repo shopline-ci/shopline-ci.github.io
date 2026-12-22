@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Merci pour votre commande</title>
+<script src="../config.js"></script>
+<style>
+:root{--navy:#17214d;--txt:#2a3254;--muted:#6b7395;--line:#e2e6f0;--bg:#eef1f8;--green:#1fa345}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55}
+.bar{background:var(--navy);color:#fff;text-align:center;font-weight:700;font-size:14px;letter-spacing:.02em;padding:10px}
+.wrap{max-width:560px;margin:0 auto;padding:24px 18px 40px}
+.card{background:#fff;border-radius:18px;padding:26px 20px;text-align:center;box-shadow:0 1px 3px #17214d14}
+.ok{width:68px;height:68px;border-radius:50%;background:#eafaf0;color:var(--green);display:grid;place-items:center;margin:0 auto 14px}
+.ok svg{width:36px;height:36px}
+h1{color:var(--navy);font-size:24px;line-height:1.25;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+p{color:var(--muted);margin:0 0 12px}
+p b{color:var(--navy)}
+.recap{text-align:left;margin:18px auto;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden}
+.recap div{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;font-size:15px}
+.recap div+div{border-top:1px solid #eef0f3}
+.recap span{color:var(--muted)}
+.recap b{color:var(--navy);text-align:right}
+a.back{display:inline-block;margin-top:8px;color:#2f6fd0;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card" role="status">
+  <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h1>Merci, votre commande est enregistrée</h1>
+  <div id="recap" class="recap" hidden></div>
+  <p>Vous serez contacté <b>aujourd’hui ou demain</b> pour la livraison. Gardez votre téléphone près de vous.</p>
+  <a class="back" href="../">← Retour à la boutique</a>
+</div></div>
+<script>
+(function(){
+  var C=window.BOUTIQUE||{},o=null;
+  try{o=JSON.parse(sessionStorage.getItem("cmd")||"null");}catch(e){}
+  var fmt=function(n){return Number(n||0).toLocaleString("fr-FR");};
+  var zn=function(t){return " "+String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";};
+  var ZA=["abidjan","abobo","adjame","attecoube","cocody","koumassi","marcory","plateau","port bouet","treichville","yopougon","yop","anyama","bingerville","songon","bassam","riviera","angre","palmeraie","bietry","zone 4","vridi","niangon","gonzague","akouedo","faya"];
+
+  /* résumé */
+  if(o){
+    var loc=ZA.some(function(z){return zn(o.ville+" "+o.adr).indexOf(" "+z)>=0;});
+    var rc=document.getElementById("recap");
+    var li=function(k,v){var d=document.createElement("div"),a=document.createElement("span"),b=document.createElement("b");a.textContent=k;b.textContent=v;d.appendChild(a);d.appendChild(b);rc.appendChild(d);};
+    li("Article","Sacs de conservation");
+    li("Quantité",String(o.t||"").split("— ")[1]||o.s||"");
+    li("Prix",fmt(o.p)+" FCFA");
+    li("Livraison",o.ville+(o.adr?", "+o.adr:""));
+    li("Paiement",loc?"À la livraison":"Conditions d’expédition envoyées par téléphone");
+    rc.hidden=false;
+  }
+
+  /* pixels : visite de la page, puis l'achat une seule fois */
+  var first=o&&!o.sent&&!o.doublon;
+  if(C.META_PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    var um={};
+    if(first){
+      // Correspondance avancée : Meta crypte ces données dans le navigateur avant de les envoyer.
+      var nz=function(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");};
+      var tel=String(o.tel||""),d=tel.replace(/\D/g,"");
+      if(/^\+/.test(tel.trim())){}else if(d.indexOf("00")===0){d=d.slice(2);}else if(!(d.indexOf("225")===0&&d.length>10)){d="225"+d;}
+      var parts=String(o.nom||"").trim().split(/\s+/);um={ph:d,country:"ci"};
+      if(nz(parts[0]))um.fn=nz(parts[0]);if(parts.length>1&&nz(parts.slice(1).join("")))um.ln=nz(parts.slice(1).join(""));if(nz(o.ville))um.ct=nz(o.ville);
+    }
+    fbq("init",C.META_PIXEL_ID,um);fbq("track","PageView");
+    if(first)fbq("track","Purchase",{value:o.p,currency:"XOF",content_name:o.t,content_type:"product",num_items:1},{eventID:"cmd-"+(o.num||Date.now())});
+  }
+  if(C.TIKTOK_PIXEL_ID){!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var s=document.createElement("script");s.type="text/javascript";s.async=!0;s.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(s,a)};ttq.load(C.TIKTOK_PIXEL_ID);ttq.page();}(window,document,'ttq');
+    if(first)ttq.track("PlaceAnOrder",{value:o.p,currency:"XOF",content_name:o.t,content_type:"product"},{event_id:"cmd-"+(o.num||Date.now())});
+  }
+  if(first){o.sent=true;try{sessionStorage.setItem("cmd",JSON.stringify(o));}catch(e){}}
+})();
+</script>
+</body>
+</html>

@@ -238,6 +238,8 @@ img{display:block;max-width:100%}
       .then(function(r){return r.json();})
       .then(function(r){
         if(!r.ok){throw new Error(r.erreur||"refus");}
+        // Page de remerciement séparée : les pixels y envoient l'achat.
+        try{sessionStorage.setItem("cmd",JSON.stringify({t:PACKS[i].t,s:PACKS[i].s,p:PACKS[i].p,nom:nom,tel:tel,ville:ville,adr:adr,num:r.num||0,doublon:!!r.doublon,sent:false}));location.href="merci/";return;}catch(x){}
         document.getElementById("zoneform").style.display="none";
         var m=document.getElementById("merci");m.style.display="block";st.style.display="none";
         var zn=function(t){return " "+String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";};
