@@ -185,6 +185,13 @@ img{display:block;max-width:100%}
     else{var el=document.createElement("video");el.src=v;el.controls=true;el.playsInline=true;el.muted=true;el.autoplay=true;el.loop=true;el.preload="metadata";el.poster=v.replace(/\.mp4$/i,".jpg");box.appendChild(el);}
     box.hidden=false;
   }
+  /* --- vidéos du bas : chargées et lancées seulement quand le client arrive dessus --- */
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){var x=e.target;
+      if(e.isIntersecting){x.preload="auto";var pr=x.play();if(pr&&pr.catch)pr.catch(function(){});}else if(!x.paused){x.pause();}
+    });},{threshold:.5});
+    Array.prototype.forEach.call(document.querySelectorAll(".vids video"),function(x){io.observe(x);});
+  }
   /* --- galerie --- */
   var sl=document.getElementById("slides"),tb=document.getElementById("thumbs");
   function go(i){var f=sl.children[i];if(f)sl.scrollTo({left:f.offsetLeft-sl.offsetLeft,behavior:"smooth"});}
