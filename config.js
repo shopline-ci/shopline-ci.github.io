@@ -8,5 +8,12 @@ window.BOUTIQUE = {
   // Vidéo de la page de vente : un fichier dans le dossier video/ (ex. "video/demo.mp4")
   // ou un lien YouTube. Laissez vide pour ne pas afficher de vidéo.
   VIDEO: "video/v1.mp4",
+  // Petites photos dans la liste des commandes : si le nom du produit contient le mot, la photo s'affiche.
+  // Le premier mot trouvé gagne. Pour un nouveau produit, ajoutez une ligne { mot: "...", img: "img/..." }.
+  PHOTOS: [
+    { mot: "(300 pcs)", img: "img/p2-t.jpg" },
+    { mot: "(600 pcs)", img: "img/p5-t.jpg" },
+    { mot: "sacs de conservation", img: "img/p1-t.jpg" }
+  ],
   DEVISE: "FCFA"
 };
