@@ -22,6 +22,7 @@ img{display:block;max-width:100%}
 .video{margin:16px 0 0;border-radius:14px;overflow:hidden;background:#000}
 .video video,.video iframe{display:block;width:100%;aspect-ratio:9/16;max-height:78vh;border:0;background:#000}
 .video iframe.yt{aspect-ratio:16/9}
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 24px}.vids video{display:block;width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;object-fit:cover}
 .gal{position:relative;margin:16px 0 10px}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:14px;background:#fff;scrollbar-width:none}
 .slides::-webkit-scrollbar{display:none}
@@ -156,6 +157,11 @@ img{display:block;max-width:100%}
 </div></div>
 
 <div class="sec faq"><div class="wrap">
+  <h2 style="margin-bottom:14px">Voyez-les en action</h2>
+  <div class="vids">
+    <video src="video/v2.mp4" poster="video/v2.jpg" controls playsinline muted loop preload="none" aria-label="Vidéo : sacs posés sur des plats"></video>
+    <video src="video/v3.mp4" poster="video/v3.jpg" controls playsinline muted loop preload="none" aria-label="Vidéo : sacs utilisés au frigo"></video>
+  </div>
   <h2 style="margin-bottom:14px">Questions fréquentes</h2>
   <div class="card">
     <details><summary>Je paie quand ?</summary><p>À la livraison, une fois le colis entre vos mains. Rien à payer d'avance.</p></details>
@@ -176,7 +182,7 @@ img{display:block;max-width:100%}
   if(v){
     var yt=v.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
     if(yt){box.innerHTML='<iframe class="yt" src="https://www.youtube.com/embed/'+yt[1]+'?rel=0&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen title="Vidéo du produit"></iframe>';}
-    else{var el=document.createElement("video");el.src=v;el.controls=true;el.playsInline=true;el.muted=true;el.autoplay=true;el.loop=true;el.preload="metadata";el.poster="img/p1.jpg";box.appendChild(el);}
+    else{var el=document.createElement("video");el.src=v;el.controls=true;el.playsInline=true;el.muted=true;el.autoplay=true;el.loop=true;el.preload="metadata";el.poster=v.replace(/\.mp4$/i,".jpg");box.appendChild(el);}
     box.hidden=false;
   }
   /* --- galerie --- */

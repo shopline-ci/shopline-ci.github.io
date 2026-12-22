@@ -7,6 +7,6 @@ window.BOUTIQUE = {
   TIKTOK_PIXEL_ID: "",
   // Vidéo de la page de vente : un fichier dans le dossier video/ (ex. "video/demo.mp4")
   // ou un lien YouTube. Laissez vide pour ne pas afficher de vidéo.
-  VIDEO: "",
+  VIDEO: "video/v1.mp4",
   DEVISE: "FCFA"
 };
