@@ -260,6 +260,10 @@ dialog .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .note{font-size:14px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
 /* finitions */
+.rq{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rq button.on{background:color-mix(in srgb,var(--g) 14%,transparent);border-color:var(--g);color:var(--g2)}
+.ot .rap{display:block;min-height:0;border:0;background:none;padding:3px 0 0 11px;font-size:11.5px;font-weight:700;color:var(--mute);text-decoration:underline;white-space:nowrap}.ot .rap.du{color:var(--red)}
+@media(min-width:1001px){.sts.s5{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1000px){.sts.s5>:last-child{grid-column:1/-1}}
 .oa .rs{display:flex;align-items:center;gap:6px;width:auto;border-radius:99px;padding:0 13px 0 10px;font-size:12.5px;white-space:nowrap}
 @media(max-width:700px){.ot.tr thead{display:none}.ot.tr tbody tr{grid-template-columns:minmax(0,1fr) auto}.ot.tr td{grid-column:1/-1}.ot.tr td.am{grid-column:1}.ot.tr td.st{grid-column:2}.oa .rs{width:auto;font-size:14px;padding:0 16px 0 13px}}
 input,select,textarea{color:var(--ink);font-weight:500}
@@ -309,6 +313,7 @@ input,select,textarea{color:var(--ink);font-weight:500}
   <label>Source pub <select id="f_source"></select></label>
   <label>Campagne <input id="f_camp" autocomplete="off" list="camps"></label>
   <label>Statut <select id="f_statut"></select></label>
+  <label id="f_rapl">Rappeler le <input id="f_rappel" type="datetime-local"></label>
   <label>Livreur <input id="f_livreur" autocomplete="off" list="livs"></label>
   <label class="full">Notes <textarea id="f_notes" style="min-height:64px"></textarea></label>
   <p class="full note" id="f_hist"></p>
@@ -317,6 +322,17 @@ input,select,textarea{color:var(--ink);font-weight:500}
 </dialog>
 
 <dialog id="vdlg" aria-label="Détail de la commande"><div class="fiche" id="vbody"></div></dialog>
+
+<dialog id="rdlg">
+ <form id="rf">
+  <h2 class="full" id="rtitle" style="margin:0">Reporter la commande</h2>
+  <p class="full note">La commande reviendra toute seule dans la file d’appels à cette date.</p>
+  <div class="full rq" id="rq"><button type="button" data-j="1">Demain</button><button type="button" data-j="2">Après-demain</button><button type="button" data-j="3">Dans 3 jours</button><button type="button" data-j="7">Dans une semaine</button></div>
+  <label class="full">Rappeler le <input id="r_date" type="datetime-local" required></label>
+  <p class="full note" id="rmsg" role="alert" style="color:var(--red)"></p>
+  <div class="btns full"><button type="button" id="r_cancel">Fermer</button><button class="pri">Reporter</button></div>
+ </form>
+</dialog>
 
 <dialog id="tdlg">
  <form id="tf">
@@ -359,6 +375,8 @@ input,select,textarea{color:var(--ink);font-weight:500}
 const ST=[
  {k:'nouvelle',l:'Nouvelle',c:'#12b892'},
  {k:'injoignable',l:'Injoignable',c:'#d4a106'},
+ {k:'reportee',l:'Reportée',c:'#0891b2'},
+ {k:'attente',l:'Attente de dépôt',c:'#a16207'},
  {k:'confirmee',l:'À préparer',c:'#2f6fe4'},
  {k:'preparee',l:'Préparée',c:'#7c3aed'},
  {k:'expediee',l:'En livraison',c:'#1e3a8a'},
@@ -368,6 +386,8 @@ const ST=[
 const SRC=[{k:'meta',l:'Meta',c:'#1877f2'},{k:'tiktok',l:'TikTok',c:'#222'},{k:'google',l:'Google',c:'#e37400'},{k:'whatsapp',l:'WhatsApp',c:'#1f8a4c'},{k:'autre',l:'Autre',c:'#7a7f80'}];
 // Hors liste ST : ces deux états ne se choisissent pas à la main.
 const STX=[{k:'supprimee',l:'Supprimée',c:'#64748b'},{k:'restauree',l:'Restaurée',c:'#0c9f7c'}];
+// Clients à (r)appeler. Une commande reportée revient dans la file à la date choisie.
+const AAPPELER=['nouvelle','injoignable','reportee'];
 const CONFIRMED=['confirmee','preparee','expediee','livree','retour'];
 const I={
  dashboard:'<circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/><circle cx="12" cy="12" r="1.2"/>',
@@ -465,16 +485,18 @@ async function newNums(n=1){return (await api('numero',{n})).num}
 function toast(msg,undo){$('tmsg').textContent=msg;undoFn=undo||null;$('tundo').style.display=undo?'':'none';$('toast').style.display='flex';clearTimeout(tTimer);tTimer=setTimeout(()=>$('toast').style.display='none',6000)}
 const fail=e=>toast('Échec de l’enregistrement : '+(e?.message||e));
 
+// Quitter « Reportée » efface la date de rappel.
+const finReport=(o,to)=>o.statut==='reportee'&&to!=='reportee'?{rappel:0}:{};
 async function setStatus(id,to,extra={}){
  const o=orders.find(x=>x.id===id);if(!o)return;
- const before=structuredClone(o),n={...structuredClone(o),...extra};
+ const before=structuredClone(o),n={...structuredClone(o),...finReport(o,to),...extra};
  if(o.statut!==to){n.statut=to;n.hist=[...(o.hist||[]),{s:to,t:Date.now()}]}
- try{await put('orders',n);toast(`#${o.num} → ${stOf(to).l}`,()=>put('orders',before))}catch(e){fail(e)}
+ try{await put('orders',n);toast(`#${o.num} → ${stOf(to).l}${to==='reportee'&&n.rappel?', rappel le '+fmtN(n.rappel):''}`,()=>put('orders',before))}catch(e){fail(e)}
 }
 async function bulk(ids,to,extra={}){
  const t=Date.now();let n=0;
  for(const id of ids){const o=orders.find(x=>x.id===id);if(!o)continue;
-  const x={...structuredClone(o),...extra};if(o.statut!==to){x.statut=to;x.hist=[...(o.hist||[]),{s:to,t}]}
+  const x={...structuredClone(o),...finReport(o,to),...extra};if(o.statut!==to){x.statut=to;x.hist=[...(o.hist||[]),{s:to,t}]}
   await put('orders',x).then(()=>n++,fail)}
  sel.clear();refresh();toast(n+' commande(s) → '+stOf(to).l);
 }
@@ -482,7 +504,7 @@ async function bulk(ids,to,extra={}){
 /* ---------- menu ---------- */
 function counts(){
  const now=Date.now();
- return {calls:orders.filter(o=>['nouvelle','injoignable'].includes(o.statut)&&!(o.rappel>now)).length,
+ return {calls:orders.filter(o=>AAPPELER.includes(o.statut)&&!(o.rappel>now)).length,
   prep:orders.filter(o=>o.statut==='confirmee').length,
   prepared:orders.filter(o=>o.statut==='preparee').length,
   labels:orders.filter(o=>['confirmee','preparee'].includes(o.statut)&&!o.etiq).length,
@@ -528,10 +550,9 @@ function levelCard(v,ca){
 function statCards(v){
  const n=(...k)=>v.filter(o=>k.includes(o.statut)).length,tot=v.length,conf=v.filter(o=>CONFIRMED.includes(o.statut)).length;
  const why=r=>v.filter(o=>o.statut==='annulee'&&o.raison===r).length;
- const rap=v.filter(o=>['nouvelle','injoignable'].includes(o.statut)&&(o.calls||[]).at(-1)?.r==='Rappel demandé').length;
  const c=(l,q,b,col,g)=>`<div class="stc" style="--c:${col}"><i>${ico(g)}</i><p>${l}<b>${q} <small>colis</small></b></p><span>${pct(q,b)??0}%</span></div>`;
- return `<div class="sts">${c('Commandes',tot,tot,'#4a72cf','box')}${c('En traitement',n('nouvelle','injoignable'),tot,'#eab308','tel')}${c('Confirmées',conf,tot,'#22c55e','telok')}${c('Annulées',n('annulee'),tot,'#f43f5e','x')}</div>
- <div class="sts">${c('Injoignables',n('injoignable'),tot,'#f9b562','telno')}${c('À rappeler',rap,tot,'#64b0e4','telre')}${c('Doublons',why('Commande en double'),tot,'#5aa9e0','copy')}${c('Faux numéros',why('Faux numéro'),tot,'#9ca9ab','telx')}</div>
+ return `<div class="sts">${c('Commandes',tot,tot,'#4a72cf','box')}${c('En traitement',n('nouvelle','injoignable','reportee','attente'),tot,'#eab308','tel')}${c('Confirmées',conf,tot,'#22c55e','telok')}${c('Annulées',n('annulee'),tot,'#f43f5e','x')}</div>
+ <div class="sts s5">${c('Injoignables',n('injoignable'),tot,'#f9b562','telno')}${c('Reportées',n('reportee'),tot,'#22a5c4','telre')}${c('Attente de dépôt',n('attente'),tot,'#b98a2f','time')}${c('Doublons',why('Commande en double'),tot,'#5aa9e0','copy')}${c('Faux numéros',why('Faux numéro'),tot,'#9ca9ab','telx')}</div>
  <div class="sts gap">${c('Colis confirmés',conf,conf,'#4a72cf','box')}${c('En cours',n('confirmee','preparee','expediee'),conf,'#eab308','time')}${c('Livrées',n('livree'),conf,'#22c55e','ok')}${c('Retournées',n('retour'),conf,'#f43f5e','x')}</div>`;
 }
 V.dashboard={t:'Tableau de bord',
@@ -554,7 +575,7 @@ V.dashboard={t:'Tableau de bord',
   $('dbody').innerHTML=`${levelCard(v,ca)}${statCards(v)}
   <h2 class="sect">Analyse détaillée</h2>
   <div class="grid g4">
-   <div class="box kpi hot"><span>À appeler</span><b>${n('nouvelle')+n('injoignable')}</b><small>${n('injoignable')} injoignable(s)</small></div>
+   <div class="box kpi hot"><span>À appeler</span><b>${v.filter(o=>AAPPELER.includes(o.statut)&&(o.statut!=='reportee'||!(o.rappel>Date.now()))).length}</b><small>${n('injoignable')} injoignable(s), ${n('reportee')} reportée(s)</small></div>
    <div class="box kpi"><span>Taux de confirmation</span><b>${cr==null?'–':cr+' %'}</b></div>
    <div class="box kpi"><span>Livrées sans retour</span><b>${dr==null?'–':dr+' %'}</b><small>sur ${fin} terminée(s)</small></div>
    <div class="box kpi"><span>En livraison</span><b>${esc(money(enc))}</b><small>${n('expediee')} colis</small></div>
@@ -589,10 +610,10 @@ V.workspace={t:'Mon espace',
  shell:()=>`<div class="hd"><div><h1>Ma journée</h1><p id="wdate"></p></div><div class="row"><button class="pri" data-act="new">+ Nouvelle commande</button><button data-act="import">Importer</button></div></div><div class="grid g2"><div class="box" id="wtasks"></div><div class="box"><h2>Activité récente</h2><ul class="feed" id="wfeed"></ul></div></div>`,
  fill(){
   $('wdate').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  const now=Date.now(),c=counts(),due=orders.filter(o=>o.rappel&&o.rappel<=now&&['nouvelle','injoignable'].includes(o.statut)).length;
+  const now=Date.now(),c=counts(),due=orders.filter(o=>o.rappel&&o.rappel<=now&&AAPPELER.includes(o.statut)).length;
   const late=orders.filter(o=>o.statut==='expediee'&&now-lastT(o,'expediee')>3*864e5).length;
   const today=orders.filter(o=>o.cree>=day0()).length,callsToday=orders.reduce((a,o)=>a+(o.calls||[]).filter(x=>x.t>=day0()).length,0);
-  const T=[[c.calls,'Clients à appeler',`dont ${due} rappel(s) programmé(s) à faire`,'calls'],[c.prep,'Colis à préparer','commandes confirmées','prep'],[c.prepared,'Colis à expédier','préparés, en attente du livreur','prepared'],[c.labels,'Étiquettes à imprimer','commandes confirmées sans étiquette','labels'],[late,'Livraisons à relancer','en livraison depuis plus de 3 jours','prepared'],[c.tickets,'Tickets ouverts','à traiter','tickets']];
+  const T=[[c.calls,'Clients à appeler',`dont ${due} rappel(s) programmé(s) à faire`,'calls'],[orders.filter(o=>o.statut==='attente').length,'Dépôts attendus','clients qui doivent encore faire leur dépôt','calls'],[c.prep,'Colis à préparer','commandes confirmées','prep'],[c.prepared,'Colis à expédier','préparés, en attente du livreur','prepared'],[c.labels,'Étiquettes à imprimer','commandes confirmées sans étiquette','labels'],[late,'Livraisons à relancer','en livraison depuis plus de 3 jours','prepared'],[c.tickets,'Tickets ouverts','à traiter','tickets']];
   $('wtasks').innerHTML=`<h2>À faire</h2>`+T.map(([n,t,s,h])=>`<div class="task"><b style="color:${n?'var(--g2)':'var(--mute)'}">${n}</b><p>${t}<small>${s}</small></p><a href="#${h}">Ouvrir</a></div>`).join('')+`<p class="note" style="margin-top:12px">Aujourd'hui : ${today} nouvelle(s) commande(s), ${callsToday} appel(s) passé(s).</p>`;
   const ev=[];orders.forEach(o=>(o.hist||[]).forEach(h=>ev.push({t:h.t,o,s:h.s})));
   ev.sort((a,b)=>b.t-a.t);
@@ -600,17 +621,19 @@ V.workspace={t:'Mon espace',
  }};
 
 /* Centre d'appels */
-const ccQueue=()=>{const now=Date.now();return orders.filter(o=>['nouvelle','injoignable'].includes(o.statut)&&!(o.rappel>now)).sort((a,b)=>(a.statut==='nouvelle'?0:1)-(b.statut==='nouvelle'?0:1)||((a.calls||[]).length-(b.calls||[]).length)||a.cree-b.cree)};
+const rangCC=o=>({reportee:0,nouvelle:1}[o.statut]??2); // rappels promis d'abord
+const ccQueue=()=>{const now=Date.now();return orders.filter(o=>AAPPELER.includes(o.statut)&&!(o.rappel>now)).sort((a,b)=>rangCC(a)-rangCC(b)||((a.calls||[]).length-(b.calls||[]).length)||a.cree-b.cree)};
 V.calls={t:'Centre d\'appels',
- shell:()=>`<div class="hd"><div><h1>Centre d'appels</h1><p id="ccstat"></p></div></div><div class="cc"><div class="q"><h2>File d'appels</h2><div class="list" id="ccq"></div><h2 style="margin-top:18px">Rappels programmés</h2><div class="list" id="ccl"></div></div><div class="box" id="ccard"></div></div>`,
+ shell:()=>`<div class="hd"><div><h1>Centre d'appels</h1><p id="ccstat"></p></div></div><div class="cc"><div class="q"><h2>File d'appels</h2><div class="list" id="ccq"></div><h2 style="margin-top:18px">Rappels programmés</h2><div class="list" id="ccl"></div><h2 style="margin-top:18px">Attente de dépôt</h2><div class="list" id="ccd"></div></div><div class="box" id="ccard"></div></div>`,
  fill(){
-  const q=ccQueue(),now=Date.now(),later=orders.filter(o=>['nouvelle','injoignable'].includes(o.statut)&&o.rappel>now).sort((a,b)=>a.rappel-b.rappel);
+  const q=ccQueue(),now=Date.now(),later=orders.filter(o=>AAPPELER.includes(o.statut)&&o.rappel>now).sort((a,b)=>a.rappel-b.rappel);
   const ct=orders.reduce((a,o)=>a+(o.calls||[]).filter(x=>x.t>=day0()).length,0),cf=orders.filter(o=>lastT(o,'confirmee')>=day0()).length;
   $('ccstat').textContent=`${q.length} à appeler · aujourd'hui : ${ct} appel(s), ${cf} confirmée(s)`;
   if(!ccCur||!q.find(o=>o.id===ccCur)){const prev=ccCur;ccCur=q[0]?.id||null;if(prev!==ccCur||!$('cc_adr'))drawCard()}
   else if(!$('cc_adr'))drawCard();
   $('ccq').innerHTML=q.map(o=>`<div class="item ${o.id===ccCur?'sel':''}" data-act="ccpick" data-id="${esc(o.id)}" tabindex="0"><div class="a"><span>${esc(o.client)}</span>${pill(o.statut)}</div><div class="m">#${esc(o.num)} · ${esc(o.produit)} · ${esc(o.ville||'')}<br>${(o.calls||[]).length} appel(s) · reçue ${fmtD(o.cree)}</div></div>`).join('')||'<p class="note">File vide.</p>';
-  $('ccl').innerHTML=later.map(o=>`<div class="item"><div class="a"><span>${esc(o.client)}</span><span class="note">${fmtD(o.rappel)}</span></div><div class="b"><button class="sm" data-act="ccnow" data-id="${esc(o.id)}">Appeler maintenant</button></div></div>`).join('')||'<p class="note">Aucun.</p>';
+  $('ccl').innerHTML=later.map(o=>`<div class="item"><div class="a"><span>${esc(o.client)}</span>${pill(o.statut)}</div><div class="m">#${esc(o.num)} · rappel le ${fmtN(o.rappel)}</div><div class="b"><button class="sm" data-act="report" data-id="${esc(o.id)}">Changer la date</button><button class="sm" data-act="ccnow" data-id="${esc(o.id)}">Appeler maintenant</button></div></div>`).join('')||'<p class="note">Aucun.</p>';
+  $('ccd').innerHTML=orders.filter(o=>o.statut==='attente').sort((a,b)=>lastT(a,'attente')-lastT(b,'attente')).map(o=>`<div class="item"><div class="a"><span>${esc(o.client)}</span><span>${esc(money(o.prix))}</span></div><div class="m">#${esc(o.num)} · ${esc(o.tel)} · en attente depuis le ${fmtN(lastT(o,'attente')||o.cree)}</div><div class="b"><button class="sm pri" data-act="depot" data-id="${esc(o.id)}">Dépôt reçu</button><button class="sm" data-act="view" data-id="${esc(o.id)}">Détails</button></div></div>`).join('')||'<p class="note">Aucune.</p>';
  }};
 function drawCard(){
  const o=orders.find(x=>x.id===ccCur),el=$('ccard');if(!el)return;
@@ -630,28 +653,31 @@ function drawCard(){
  <h2 style="margin-top:16px">Résultat de l'appel</h2>
  <div class="acts">
   <button class="pri" data-act="ccok">Confirmée</button>
+  <button data-act="ccreport" style="border-color:#0891b2">Reportée</button>
+  <button data-act="ccdepot" style="border-color:#a16207">Attente de dépôt</button>
   <button data-act="ccno" style="border-color:#c58b00">Injoignable</button>
   <button class="red" data-act="cccancel">Annulée</button>
  </div>
  <div class="f2" style="margin-top:10px">
   <label>Motif d'annulation <select id="cc_why"><option>Ne veut plus</option><option>Trop cher</option><option>Faux numéro</option><option>Commande en double</option><option>Hors zone de livraison</option><option>Autre</option></select></label>
-  <label>Rappeler <span class="row" style="flex-wrap:nowrap"><select id="cc_when"><option value="1">dans 1 h</option><option value="3">dans 3 h</option><option value="tomorrow">demain 9 h</option></select><button class="sm" data-act="cclater">OK</button></span></label>
+  <label>Rappeler aujourd’hui <span class="row" style="flex-wrap:nowrap"><select id="cc_when"><option value="1">dans 1 h</option><option value="3">dans 3 h</option></select><button class="sm" data-act="cclater">OK</button></span></label>
  </div>
  <p class="calls" style="margin-top:12px">${(o.calls||[]).length?'Appels : '+(o.calls||[]).map(c=>esc(c.r)+' ('+fmtD(c.t)+')').join(' · '):'Aucun appel encore.'}</p>`;
 }
-async function ccAct(kind){
+async function ccAct(kind,date){
  const o=orders.find(x=>x.id===ccCur);if(!o)return;
  const n=structuredClone(o),t=Date.now();
  n.ville=$('cc_ville').value.trim();n.adr=$('cc_adr').value.trim();n.qte=+$('cc_qte').value||1;n.prix=+$('cc_prix').value||0;n.notes=$('cc_notes').value.trim();
- const lab={ok:'Confirmée',no:'Injoignable',cancel:'Annulée',later:'Rappel demandé'}[kind];
+ const lab={ok:'Confirmée',no:'Injoignable',cancel:'Annulée',later:'Rappel demandé',report:'Reportée',depot:'Attente de dépôt'}[kind];
  n.calls=[...(o.calls||[]),{t,r:lab}];
- const to={ok:'confirmee',no:'injoignable',cancel:'annulee',later:o.statut}[kind];
+ const to={ok:'confirmee',no:'injoignable',cancel:'annulee',later:o.statut,report:'reportee',depot:'attente'}[kind];
  if(kind==='cancel')n.raison=$('cc_why').value;
- if(kind==='later'){const w=$('cc_when').value;if(w==='tomorrow'){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);n.rappel=d.getTime()}else n.rappel=t+w*3600e3}
+ if(kind==='later')n.rappel=t+$('cc_when').value*3600e3;
+ else if(kind==='report')n.rappel=date;
  else n.rappel=kind==='no'?t+3600e3*2:0;
  if(to!==o.statut){n.statut=to;n.hist=[...(o.hist||[]),{s:to,t}]}
  ccCur=null;
- try{await put('orders',n);toast(`#${o.num} : ${lab}${kind==='no'?' (rappel dans 2 h)':''}`,()=>put('orders',o))}catch(e){fail(e)}
+ try{await put('orders',n);toast(`#${o.num} : ${lab}${kind==='no'?' (rappel dans 2 h)':kind==='report'?', rappel le '+fmtN(date):''}`,()=>put('orders',o))}catch(e){fail(e)}
  if(route==='calls'){V.calls.fill()}
 }
 
@@ -663,7 +689,7 @@ const prodCell=o=>{const u=photo(o.produit);return `<div class="op">${u?`<img sr
 const amount=n=>`${Math.round(n||0).toLocaleString('fr-FR')} <span>${esc(cfg.cur||'')}</span>`;
 const telHref=t=>String(t||'').replace(/[^\d+]/g,'');
 const adrOf=o=>[o.ville,o.adr].filter(Boolean).join(', ');
-const stSelect=o=>`<select class="stsel" data-st="${esc(o.id)}" style="--c:${stOf(o.statut).c}" aria-label="Statut de la commande #${esc(o.num)}">${ST.map(x=>`<option value="${x.k}" ${x.k===o.statut?'selected':''}>${x.l}</option>`).join('')}</select>`;
+const stSelect=o=>`<select class="stsel" data-st="${esc(o.id)}" style="--c:${stOf(o.statut).c}" aria-label="Statut de la commande #${esc(o.num)}">${ST.map(x=>`<option value="${x.k}" ${x.k===o.statut?'selected':''}>${x.l}</option>`).join('')}</select>${o.statut==='reportee'?`<button class="rap ${o.rappel>Date.now()?'':'du'}" data-act="report" data-id="${esc(o.id)}" title="Changer la date de rappel">${o.rappel>Date.now()?fmtN(o.rappel):'À rappeler'}</button>`:''}`;
 const COLS=[
  ['dest','Destinataire','rc',o=>`${esc(o.client)}<br>${esc(o.tel)}`],
  ['adr','Adresse','cut',o=>esc(adrOf(o))],
@@ -693,7 +719,7 @@ V.orders={t:'Toutes les commandes',
  }};
 function viewOrder(o){
  if(!o)return;
- const L=[['Client',esc(o.client)],['Téléphone',esc(o.tel)],['Adresse',esc(adrOf(o))],['Montant',esc(money(o.prix))],['Source',spill(o.source)+' '+esc(o.camp||'')],['Livreur',esc(o.livreur)],['Commentaire',esc(o.notes)],['Motif',o.statut==='annulee'?esc(o.raison):''],['Avant suppression',o.statut==='supprimee'?pill(o.avant):''],['Créée le',fmtN(o.cree)],['Supprimée le',o.statut==='supprimee'?fmtN(delT(o)):''],['Historique',(o.hist||[]).map(h=>esc(stOf(h.s).l)+' · '+fmtN(h.t)).join('<br>')],['Appels',(o.calls||[]).map(c=>esc(c.r)+' · '+fmtN(c.t)).join('<br>')]];
+ const L=[['Client',esc(o.client)],['Téléphone',esc(o.tel)],['Adresse',esc(adrOf(o))],['Montant',esc(money(o.prix))],['Source',spill(o.source)+' '+esc(o.camp||'')],['Livreur',esc(o.livreur)],['Commentaire',esc(o.notes)],['Motif',o.statut==='annulee'?esc(o.raison):''],['À rappeler le',AAPPELER.includes(o.statut)&&o.rappel?fmtN(o.rappel):''],['Avant suppression',o.statut==='supprimee'?pill(o.avant):''],['Créée le',fmtN(o.cree)],['Supprimée le',o.statut==='supprimee'?fmtN(delT(o)):''],['Historique',(o.hist||[]).map(h=>esc(stOf(h.s).l)+' · '+fmtN(h.t)).join('<br>')],['Appels',(o.calls||[]).map(c=>esc(c.r)+' · '+fmtN(c.t)).join('<br>')]];
  $('vbody').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Commande #${esc(o.num)}</h2>${pill(o.statut)}</div>${prodCell(o)}<dl>${L.filter(x=>x[1]).map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl><div class="row" style="justify-content:flex-end">${waNum(o.tel)?`<a href="${esc(waLink(o))}" target="_blank" rel="noopener">WhatsApp</a>`:''}<span style="flex:1"></span><button data-act="vclose">Fermer</button>${o.statut==='supprimee'?`<button class="pri" data-act="restore" data-id="${esc(o.id)}">Restaurer</button>`:`<button class="pri" data-act="vedit" data-id="${esc(o.id)}">Modifier</button>`}</div>`;
  if(!$('vdlg').open)$('vdlg').showModal();
 }
@@ -844,21 +870,44 @@ $('f_statut').innerHTML=ST.map(s=>`<option value="${s.k}">${s.l}</option>`).join
 function openForm(o){
  editing=o||null;$('ftitle').textContent=o?`Commande #${o.num}`:'Nouvelle commande';
  F.forEach(k=>$('f_'+k).value=o?(o[k]??''):({qte:1,source:'meta',statut:'nouvelle'}[k]??''));
+ $('f_rappel').value=versLocal(o?.statut==='reportee'&&o.rappel?o.rappel:dansJours(1));champRappel();
  $('f_del').style.display=o?'':'none';
  $('f_hist').textContent=o?['Historique : '+(o.hist||[]).map(h=>stOf(h.s).l+' ('+fmtD(h.t)+')').join(' → '),(o.calls||[]).length?'Appels : '+o.calls.map(c=>c.r+' ('+fmtD(c.t)+')').join(', '):'',o.raison?'Motif d’annulation : '+o.raison:''].filter(Boolean).join('\n'):'';
  $('f_hist').style.whiteSpace='pre-line';
  $('dlg').showModal();
 }
+function champRappel(){const on=$('f_statut').value==='reportee';$('f_rapl').style.display=on?'':'none';$('f_rappel').required=on}
+$('f_statut').addEventListener('change',champRappel);
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();
  const v=Object.fromEntries(F.map(k=>[k,$('f_'+k).value.trim()]));v.qte=+v.qte||1;v.prix=+v.prix||0;
  let o;try{o=editing?structuredClone(editing):{id:nid(),num:await newNums(),cree:Date.now(),hist:[],calls:[]}}catch(er){fail(er);return}
  if(!editing||editing.statut!==v.statut)o.hist=[...(o.hist||[]),{s:v.statut,t:Date.now()}];
+ if(v.statut==='reportee')o.rappel=new Date($('f_rappel').value).getTime();else Object.assign(o,finReport(o,v.statut));
  Object.assign(o,v);$('dlg').close();
  try{await put('orders',o);toast(editing?`#${o.num} mise à jour`:`Commande #${o.num} ajoutée`);$('f').reset()}catch(e){fail(e)}
 });
 $('f_cancel').onclick=()=>$('dlg').close();
 $('f_del').onclick=async()=>{const o=editing;if(!o)return;$('dlg').close();try{await toTrash(o);toast(`#${o.num} supprimée`,()=>put('orders',o))}catch(e){fail(e)}};
+
+/* reporter une commande */
+const versLocal=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const dansJours=n=>{const d=new Date();d.setDate(d.getDate()+n);d.setHours(9,0,0,0);return d.getTime()};
+let repCb=null;
+function marqueJour(){document.querySelectorAll('#rq button').forEach(b=>b.classList.toggle('on',$('r_date').value===versLocal(dansJours(+b.dataset.j))))}
+function askReport(titre,date,cb){
+ repCb=cb;$('rtitle').textContent=titre;$('rmsg').textContent='';$('r_date').value=versLocal(date>Date.now()?date:dansJours(1));marqueJour();$('rdlg').showModal();
+}
+$('rq').onclick=e=>{const j=e.target.dataset.j;if(j){$('r_date').value=versLocal(dansJours(+j));$('rmsg').textContent='';marqueJour()}};
+$('r_date').oninput=marqueJour;
+$('r_cancel').onclick=()=>$('rdlg').close();
+$('rdlg').addEventListener('close',()=>{repCb=null;refresh()});
+$('rf').addEventListener('submit',e=>{
+ e.preventDefault();const t=new Date($('r_date').value).getTime();
+ if(!(t>Date.now())){$('rmsg').textContent='Choisissez une date à venir.';return}
+ const f=repCb;$('rdlg').close();f?.(t);
+});
+function reporter(id){const o=orders.find(x=>x.id===id);if(o)askReport(`Reporter #${o.num} · ${o.client}`,o.rappel,t=>setStatus(id,'reportee',{rappel:t}))}
 
 /* tickets */
 $('tf').addEventListener('submit',async e=>{
@@ -898,7 +947,7 @@ $('imp_cancel').onclick=()=>$('idlg').close();
 /* export */
 function exportCSV(){
  const list=route==='orders'?filtered():orders;
- const cols=[['N°','num'],['Date',o=>fmtD(o.cree)],['Client','client'],['Téléphone','tel'],['Ville','ville'],['Adresse','adr'],['Produit','produit'],['Quantité','qte'],['Montant','prix'],['Source',o=>srcOf(o.source).l],['Campagne','camp'],['Statut',o=>stOf(o.statut).l],['Livreur','livreur'],['Appels',o=>(o.calls||[]).length],['Notes','notes']];
+ const cols=[['N°','num'],['Date',o=>fmtD(o.cree)],['Client','client'],['Téléphone','tel'],['Ville','ville'],['Adresse','adr'],['Produit','produit'],['Quantité','qte'],['Montant','prix'],['Source',o=>srcOf(o.source).l],['Campagne','camp'],['Statut',o=>stOf(o.statut).l],['Livreur','livreur'],['Rappel prévu',o=>AAPPELER.includes(o.statut)&&o.rappel?fmtN(o.rappel):''],['Appels',o=>(o.calls||[]).length],['Notes','notes']];
  const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const txt='\ufeff'+[cols.map(c=>c[0]).join(';'),...list.map(o=>cols.map(([,k])=>q(typeof k==='function'?k(o):o[k])).join(';'))].join('\n');
  download('commandes.csv',txt,'text/csv');
@@ -933,7 +982,9 @@ document.addEventListener('click',async e=>{
   restore:()=>{$('vdlg').close();restore(id)},
   view:()=>viewOrder([...orders,...trash].find(o=>o.id===id)),vclose:()=>$('vdlg').close(),vedit:()=>{$('vdlg').close();openForm(orders.find(o=>o.id===id))},
   cols:()=>{colOpen=!colOpen;$('colm').hidden=!colOpen},unsel:()=>{sel.clear();refresh()},
-  obulk:()=>{const to=$('bst').value,n=sel.size;if(confirm(`Passer ${n} commande(s) en « ${stOf(to).l} » ?`))bulk([...sel],to)},
+  obulk:()=>{const to=$('bst').value,n=sel.size;if(to==='reportee'){const ids=[...sel];askReport(`Reporter ${n} commande(s)`,0,t=>bulk(ids,to,{rappel:t}))}else if(confirm(`Passer ${n} commande(s) en « ${stOf(to).l} » ?`))bulk([...sel],to)},
+  report:()=>reporter(id),depot:()=>setStatus(id,'confirmee'),
+  ccreport:()=>{const o=orders.find(x=>x.id===ccCur);if(o)askReport(`Reporter #${o.num} · ${o.client}`,o.rappel,t=>ccAct('report',t))},ccdepot:()=>ccAct('depot'),
   open:()=>openForm(orders.find(o=>o.id===id)),more:()=>{ordLimit+=50;refresh()},
   ccpick:()=>{ccCur=id;drawCard();V.calls.fill()},ccok:()=>ccAct('ok'),ccno:()=>ccAct('no'),cccancel:()=>ccAct('cancel'),cclater:()=>ccAct('later'),
   ccnow:async()=>{const o=orders.find(x=>x.id===id);if(o){ccCur=id;await put('orders',{...structuredClone(o),rappel:0}).catch(fail);drawCard();V.calls.fill()}},
@@ -954,7 +1005,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.item[data-act]'))e.target.click()});
 document.addEventListener('change',async e=>{
  const t=e.target;
- if(t.dataset.st){t.blur();setStatus(t.dataset.st,t.value)}
+ if(t.dataset.st){t.blur();t.value==='reportee'?reporter(t.dataset.st):setStatus(t.dataset.st,t.value)}
  else if(t.id==='oall'){document.querySelectorAll('#otbl [data-sel]').forEach(c=>t.checked?sel.add(c.dataset.sel):sel.delete(c.dataset.sel));refresh()}
  else if(t.dataset.col){t.checked?hidden.delete(t.dataset.col):hidden.add(t.dataset.col);ls.set('cmd_cols',[...hidden]);refresh()}
  else if(t.dataset.sel){t.checked?sel.add(t.dataset.sel):sel.delete(t.dataset.sel);refresh()}
@@ -985,6 +1036,7 @@ async function sync(manual){
   const keep=(arr,loc)=>{const m=new Map(arr.map(o=>[o.id,o]));for(const id in pending){const l=loc.find(o=>o.id===id);if(l)m.set(id,l);else m.delete(id)}return [...m.values()]};
   const fresh=keep(j.orders||[],[...orders,...trash]);
   let nwc=0;if(known){const nw=fresh.filter(o=>!known.has(o.id)&&!pending[o.id]&&o.statut!=='supprimee');nwc=nw.length;if(nw.length){toast(nw.length===1?`Nouvelle commande #${nw[0].num} : ${nw[0].client}`:`${nw.length} nouvelles commandes`);beep()}}
+  const dus=lastSync?fresh.filter(o=>o.statut==='reportee'&&o.rappel>lastSync&&o.rappel<=now):[];if(dus.length&&!nwc){toast(dus.length===1?`À rappeler maintenant : ${dus[0].client} (#${dus[0].num})`:`${dus.length} clients reportés à rappeler maintenant`);beep()}
   known=new Set(fresh.map(o=>o.id));
   orders=fresh.filter(o=>o.statut!=='supprimee');trash=fresh.filter(o=>o.statut==='supprimee');tickets=keep(j.tickets||[],tickets);cfg={...cfg,...(j.cfg||{})};lastSync=now;
   const nb=orders.filter(o=>o.statut==='nouvelle').length;document.title=(nb?`(${nb}) `:'')+'Gestion des commandes';
