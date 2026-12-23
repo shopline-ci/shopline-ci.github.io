@@ -6,7 +6,7 @@ Trois pièces, toutes gratuites :
 |---|---|---|
 | Page de vente (`index.html`) | Le lien à mettre dans vos pubs TikTok et Facebook. Le client choisit son offre et remplit le formulaire. | GitHub Pages |
 | Récepteur (`apps-script/Code.gs`) | Reçoit chaque commande et l'enregistre dans une feuille Google Sheets. | Votre compte Google |
-| Application de gestion (`admin/`) | Centre d'appels, préparation, étiquettes, publicités, tickets. Lit les commandes du récepteur. | GitHub Pages, protégée par une clé |
+| Application de gestion (`admin/`) | Centre d'appels, expédition, étiquettes, publicités, tickets. Lit les commandes du récepteur. | GitHub Pages, protégée par une clé |
 
 Une commande passée sur la page de vente apparaît dans l'application en moins de 20 secondes, avec un signal sonore, sans passer par aucune autre plateforme.
 

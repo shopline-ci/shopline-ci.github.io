@@ -377,18 +377,17 @@ const ST=[
  {k:'injoignable',l:'Injoignable',c:'#d4a106'},
  {k:'reportee',l:'Reportée',c:'#0891b2'},
  {k:'attente',l:'Attente de dépôt',c:'#a16207'},
- {k:'confirmee',l:'À préparer',c:'#2f6fe4'},
- {k:'preparee',l:'Préparée',c:'#7c3aed'},
+ {k:'confirmee',l:'Confirmée',c:'#2f6fe4'},
  {k:'expediee',l:'En livraison',c:'#1e3a8a'},
  {k:'livree',l:'Livrée',c:'#16a34a'},
  {k:'retour',l:'Retournée',c:'#db2777'},
  {k:'annulee',l:'Annulée',c:'#dc2626'}];
 const SRC=[{k:'meta',l:'Meta',c:'#1877f2'},{k:'tiktok',l:'TikTok',c:'#222'},{k:'google',l:'Google',c:'#e37400'},{k:'whatsapp',l:'WhatsApp',c:'#1f8a4c'},{k:'autre',l:'Autre',c:'#7a7f80'}];
-// Hors liste ST : ces deux états ne se choisissent pas à la main.
-const STX=[{k:'supprimee',l:'Supprimée',c:'#64748b'},{k:'restauree',l:'Restaurée',c:'#0c9f7c'}];
+// Hors liste ST : ces états ne se choisissent pas à la main.
+const STX=[{k:'preparee',l:'Préparée',c:'#7c3aed'},{k:'supprimee',l:'Supprimée',c:'#64748b'},{k:'restauree',l:'Restaurée',c:'#0c9f7c'}];
 // Clients à (r)appeler. Une commande reportée revient dans la file à la date choisie.
 const AAPPELER=['nouvelle','injoignable','reportee'];
-const CONFIRMED=['confirmee','preparee','expediee','livree','retour'];
+const CONFIRMED=['confirmee','expediee','livree','retour'];
 const I={
  dashboard:'<circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/><circle cx="12" cy="12" r="1.2"/>',
  workspace:'<rect x="4" y="4" width="6" height="7" rx="1.5"/><rect x="14" y="4" width="6" height="4" rx="1.5"/><rect x="14" y="11" width="6" height="9" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/>',
@@ -403,7 +402,7 @@ const I={
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
 const MENU=[
  ['Opérations',[['dashboard','Tableau de bord'],['workspace','Mon espace'],['calls','Centre d\'appels']]],
- ['Expédition',[['orders','Toutes les commandes'],['trash','Commandes supprimées'],['prep','En préparation'],['prepared','Préparées'],['labels','Étiquettes']]],
+ ['Expédition',[['orders','Toutes les commandes'],['trash','Commandes supprimées'],['prepared','À expédier'],['labels','Étiquettes']]],
  ['Publicité',[['ads','Publicités']]],
  ['Support',[['tickets','Tickets'],['settings','Réglages']]]];
 
@@ -505,9 +504,8 @@ async function bulk(ids,to,extra={}){
 function counts(){
  const now=Date.now();
  return {calls:orders.filter(o=>AAPPELER.includes(o.statut)&&!(o.rappel>now)).length,
-  prep:orders.filter(o=>o.statut==='confirmee').length,
-  prepared:orders.filter(o=>o.statut==='preparee').length,
-  labels:orders.filter(o=>['confirmee','preparee'].includes(o.statut)&&!o.etiq).length,
+  prepared:orders.filter(o=>o.statut==='confirmee').length,
+  labels:orders.filter(o=>o.statut==='confirmee'&&!o.etiq).length,
   tickets:tickets.filter(t=>t.statut!=='resolu').length};
 }
 function drawMenu(){
@@ -553,7 +551,7 @@ function statCards(v){
  const c=(l,q,b,col,g)=>`<div class="stc" style="--c:${col}"><i>${ico(g)}</i><p>${l}<b>${q} <small>colis</small></b></p><span>${pct(q,b)??0}%</span></div>`;
  return `<div class="sts">${c('Commandes',tot,tot,'#4a72cf','box')}${c('En traitement',n('nouvelle','injoignable','reportee','attente'),tot,'#eab308','tel')}${c('Confirmées',conf,tot,'#22c55e','telok')}${c('Annulées',n('annulee'),tot,'#f43f5e','x')}</div>
  <div class="sts s5">${c('Injoignables',n('injoignable'),tot,'#f9b562','telno')}${c('Reportées',n('reportee'),tot,'#22a5c4','telre')}${c('Attente de dépôt',n('attente'),tot,'#b98a2f','time')}${c('Doublons',why('Commande en double'),tot,'#5aa9e0','copy')}${c('Faux numéros',why('Faux numéro'),tot,'#9ca9ab','telx')}</div>
- <div class="sts gap">${c('Colis confirmés',conf,conf,'#4a72cf','box')}${c('En cours',n('confirmee','preparee','expediee'),conf,'#eab308','time')}${c('Livrées',n('livree'),conf,'#22c55e','ok')}${c('Retournées',n('retour'),conf,'#f43f5e','x')}</div>`;
+ <div class="sts gap">${c('Colis confirmés',conf,conf,'#4a72cf','box')}${c('En cours',n('confirmee','expediee'),conf,'#eab308','time')}${c('Livrées',n('livree'),conf,'#22c55e','ok')}${c('Retournées',n('retour'),conf,'#f43f5e','x')}</div>`;
 }
 V.dashboard={t:'Tableau de bord',
  shell:()=>`<div class="hd"><div><h1>Tableau de bord</h1></div><div class="row" style="gap:8px;align-items:center;justify-content:flex-end"><select id="dper" aria-label="Période" style="width:auto">${PERIODS}</select>${dates('dper')}</div></div><div id="dbody"></div>`,
@@ -613,7 +611,7 @@ V.workspace={t:'Mon espace',
   const now=Date.now(),c=counts(),due=orders.filter(o=>o.rappel&&o.rappel<=now&&AAPPELER.includes(o.statut)).length;
   const late=orders.filter(o=>o.statut==='expediee'&&now-lastT(o,'expediee')>3*864e5).length;
   const today=orders.filter(o=>o.cree>=day0()).length,callsToday=orders.reduce((a,o)=>a+(o.calls||[]).filter(x=>x.t>=day0()).length,0);
-  const T=[[c.calls,'Clients à appeler',`dont ${due} rappel(s) programmé(s) à faire`,'calls'],[orders.filter(o=>o.statut==='attente').length,'Dépôts attendus','clients qui doivent encore faire leur dépôt','calls'],[c.prep,'Colis à préparer','commandes confirmées','prep'],[c.prepared,'Colis à expédier','préparés, en attente du livreur','prepared'],[c.labels,'Étiquettes à imprimer','commandes confirmées sans étiquette','labels'],[late,'Livraisons à relancer','en livraison depuis plus de 3 jours','prepared'],[c.tickets,'Tickets ouverts','à traiter','tickets']];
+  const T=[[c.calls,'Clients à appeler',`dont ${due} rappel(s) programmé(s) à faire`,'calls'],[orders.filter(o=>o.statut==='attente').length,'Dépôts attendus','clients qui doivent encore faire leur dépôt','calls'],[c.prepared,'Colis à expédier','commandes confirmées, en attente du livreur','prepared'],[c.labels,'Étiquettes à imprimer','commandes confirmées sans étiquette','labels'],[late,'Livraisons à relancer','en livraison depuis plus de 3 jours','prepared'],[c.tickets,'Tickets ouverts','à traiter','tickets']];
   $('wtasks').innerHTML=`<h2>À faire</h2>`+T.map(([n,t,s,h])=>`<div class="task"><b style="color:${n?'var(--g2)':'var(--mute)'}">${n}</b><p>${t}<small>${s}</small></p><a href="#${h}">Ouvrir</a></div>`).join('')+`<p class="note" style="margin-top:12px">Aujourd'hui : ${today} nouvelle(s) commande(s), ${callsToday} appel(s) passé(s).</p>`;
   const ev=[];orders.forEach(o=>(o.hist||[]).forEach(h=>ev.push({t:h.t,o,s:h.s})));
   ev.sort((a,b)=>b.t-a.t);
@@ -741,28 +739,18 @@ V.trash={t:'Commandes supprimées',
   $('ttbl').scrollLeft=x;
  }};
 
-/* En préparation */
-V.prep={t:'En préparation',
- shell:()=>`<div class="hd"><div><h1>En préparation</h1><p>Commandes confirmées à emballer.</p></div><div class="row"><button class="sm" data-act="selall">Tout sélectionner</button><button class="pri" data-act="prepbulk" id="prepbulk">Marquer la sélection préparée</button></div></div><div class="box" id="pick" style="margin-bottom:16px"></div><div class="list" id="plist"></div>`,
- fill(){
-  const v=orders.filter(o=>o.statut==='confirmee').sort((a,b)=>lastT(a,'confirmee')-lastT(b,'confirmee'));
-  const sum={};v.forEach(o=>sum[o.produit]=(sum[o.produit]||0)+(+o.qte||1));
-  $('pick').innerHTML=`<h2>Liste de préparation</h2>`+(Object.keys(sum).length?`<div class="row">${Object.entries(sum).map(([p,n])=>`<span class="pill light">${n}× ${esc(p)}</span>`).join('')}</div>`:'<p class="note">Rien à préparer.</p>');
-  $('plist').innerHTML=v.map(o=>`<div class="item ${sel.has(o.id)?'sel':''}"><div class="a"><label class="chk"><input type="checkbox" data-sel="${esc(o.id)}" ${sel.has(o.id)?'checked':''}>#${esc(o.num)} · ${esc(o.client)}</label><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.qte)}× ${esc(o.produit)} · ${esc(o.ville)} ${esc(o.adr)} · ${esc(o.tel)}${o.notes?'<br>Note : '+esc(o.notes):''}</div><div class="b"><button class="sm pri" data-act="prepone" data-id="${esc(o.id)}">Préparée</button><button class="sm" data-act="open" data-id="${esc(o.id)}">Détails</button>${o.etiq?'<span class="note">étiquette imprimée</span>':'<a href="#labels" class="note">imprimer l’étiquette</a>'}</div></div>`).join('')||emptyState('Aucun colis à préparer','Les commandes confirmées au centre d’appels arrivent ici.');
-  $('prepbulk').disabled=!v.some(o=>sel.has(o.id));
- }};
-
-/* Préparées */
-V.prepared={t:'Préparées',
- shell:()=>`<div class="hd"><div><h1>Colis préparés</h1></div><div class="tabs" role="tablist"><button data-act="prtab" data-id="ship" id="tb_ship">À expédier</button><button data-act="prtab" data-id="out" id="tb_out">En livraison</button></div></div><div id="prbulk"></div><div class="list" id="prlist"></div>`,
+/* À expédier */
+V.prepared={t:'À expédier',
+ shell:()=>`<div class="hd"><div><h1>Colis à expédier</h1><p>Les commandes confirmées arrivent ici directement.</p></div><div class="tabs" role="tablist"><button data-act="prtab" data-id="ship" id="tb_ship">À expédier</button><button data-act="prtab" data-id="out" id="tb_out">En livraison</button></div></div><div id="prsum"></div><div id="prbulk"></div><div class="list" id="prlist"></div>`,
  fill(){
   $('tb_ship').className=prTab==='ship'?'on':'';$('tb_out').className=prTab==='out'?'on':'';
   if(prTab==='ship'){
-   const v=orders.filter(o=>o.statut==='preparee');
+   const v=orders.filter(o=>o.statut==='confirmee').sort((a,b)=>lastT(a,'confirmee')-lastT(b,'confirmee')),sum={};v.forEach(o=>sum[o.produit]=(sum[o.produit]||0)+(+o.qte||1));
    if(!$('pr_liv'))$('prbulk').innerHTML=`<div class="box row" style="margin-bottom:12px"><input id="pr_liv" list="livs" placeholder="Nom du livreur" style="flex:1 1 200px;width:auto" aria-label="Livreur pour la sélection"><button class="pri" data-act="shipbulk">Expédier la sélection</button><button class="sm" data-act="selall">Tout sélectionner</button></div>`;
-   $('prlist').innerHTML=v.map(o=>`<div class="item ${sel.has(o.id)?'sel':''}"><div class="a"><label class="chk"><input type="checkbox" data-sel="${esc(o.id)}" ${sel.has(o.id)?'checked':''}>#${esc(o.num)} · ${esc(o.client)}</label><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.qte)}× ${esc(o.produit)} · ${esc(o.ville)} ${esc(o.adr)} · ${esc(o.tel)}</div><div class="b"><input class="spend" style="width:180px;text-align:left" list="livs" placeholder="Livreur" value="${esc(o.livreur)}" data-liv="${esc(o.id)}" aria-label="Livreur"><button class="sm pri" data-act="shipone" data-id="${esc(o.id)}">Expédier</button>${o.etiq?'':'<a href="#labels" class="note">étiquette non imprimée</a>'}</div></div>`).join('')||emptyState('Aucun colis en attente','Les colis marqués « préparés » apparaissent ici.');
+   $('prsum').innerHTML=v.length?`<div class="box" style="margin-bottom:12px"><h2>Produits à sortir</h2><div class="row">${Object.entries(sum).map(([p,n])=>`<span class="pill light">${n}× ${esc(p)}</span>`).join('')}</div></div>`:'';
+   $('prlist').innerHTML=v.map(o=>`<div class="item ${sel.has(o.id)?'sel':''}"><div class="a"><label class="chk"><input type="checkbox" data-sel="${esc(o.id)}" ${sel.has(o.id)?'checked':''}>#${esc(o.num)} · ${esc(o.client)}</label><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.qte)}× ${esc(o.produit)} · ${esc(o.ville)} ${esc(o.adr)} · ${esc(o.tel)}${o.notes?'<br>Note : '+esc(o.notes):''}</div><div class="b"><input class="spend" style="width:180px;text-align:left" list="livs" placeholder="Livreur" value="${esc(o.livreur)}" data-liv="${esc(o.id)}" aria-label="Livreur"><button class="sm pri" data-act="shipone" data-id="${esc(o.id)}">Expédier</button><button class="sm" data-act="open" data-id="${esc(o.id)}">Détails</button>${o.etiq?'':'<a href="#labels" class="note">étiquette non imprimée</a>'}</div></div>`).join('')||emptyState('Aucun colis en attente','Les commandes confirmées au centre d’appels arrivent ici.');
   }else{
-   $('prbulk').innerHTML='';
+   $('prbulk').innerHTML=$('prsum').innerHTML='';
    const now=Date.now(),v=orders.filter(o=>o.statut==='expediee').sort((a,b)=>lastT(a,'expediee')-lastT(b,'expediee'));
    $('prlist').innerHTML=v.map(o=>{const d=Math.floor((now-lastT(o,'expediee'))/864e5);return `<div class="item"><div class="a"><span>#${esc(o.num)} · ${esc(o.client)}</span><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.produit)} · ${esc(o.ville)} · ${esc(o.tel)}<br>Livreur : ${esc(o.livreur||'—')} · expédié ${fmtD(lastT(o,'expediee'))} ${d>3?`<b style="color:var(--red)">· ${d} jours, à relancer</b>`:''}</div><div class="b"><button class="sm pri" data-act="deliv" data-id="${esc(o.id)}">Livrée et payée</button><button class="sm red" data-act="ret" data-id="${esc(o.id)}">Retournée</button></div></div>`}).join('')||emptyState('Aucun colis en livraison','');
   }
@@ -770,9 +758,9 @@ V.prepared={t:'Préparées',
 
 /* Étiquettes */
 V.labels={t:'Étiquettes',
- shell:()=>`<div class="hd"><div><h1>Étiquettes</h1><p>Choisissez les colis puis imprimez la planche (8 étiquettes par page A4).</p></div><div class="row"><select id="lbf" style="width:auto" aria-label="Filtre"><option value="todo">Non imprimées</option><option value="all">Toutes (à préparer et préparées)</option></select><button class="sm" data-act="selall">Tout sélectionner</button><button class="pri" data-act="dl-labels" id="dll">Imprimer les étiquettes</button></div></div><div class="list" id="lblist" style="margin-bottom:18px"></div><h2>Aperçu</h2><div class="labs" id="lbprev"></div>`,
+ shell:()=>`<div class="hd"><div><h1>Étiquettes</h1><p>Choisissez les colis puis imprimez la planche (8 étiquettes par page A4).</p></div><div class="row"><select id="lbf" style="width:auto" aria-label="Filtre"><option value="todo">Non imprimées</option><option value="all">Toutes les commandes confirmées</option></select><button class="sm" data-act="selall">Tout sélectionner</button><button class="pri" data-act="dl-labels" id="dll">Imprimer les étiquettes</button></div></div><div class="list" id="lblist" style="margin-bottom:18px"></div><h2>Aperçu</h2><div class="labs" id="lbprev"></div>`,
  fill(){
-  const all=$('lbf').value==='all',v=orders.filter(o=>['confirmee','preparee'].includes(o.statut)&&(all||!o.etiq));
+  const all=$('lbf').value==='all',v=orders.filter(o=>o.statut==='confirmee'&&(all||!o.etiq));
   $('lblist').innerHTML=v.map(o=>`<div class="item ${sel.has(o.id)?'sel':''}"><div class="a"><label class="chk"><input type="checkbox" data-sel="${esc(o.id)}" ${sel.has(o.id)?'checked':''}>#${esc(o.num)} · ${esc(o.client)} · ${esc(o.ville)}</label>${pill(o.statut)}</div>${o.etiq?`<div class="m">Imprimée le ${fmtD(o.etiq)}</div>`:''}</div>`).join('')||emptyState('Aucune étiquette à imprimer','Les commandes confirmées apparaissent ici.');
   const s=orders.filter(o=>sel.has(o.id));
   $('lbprev').innerHTML=s.map(labelHTML).join('')||'<p class="note">Sélectionnez des colis pour voir leurs étiquettes.</p>';
@@ -807,7 +795,7 @@ V.ads={t:'Publicités',
    <div><b>1. La pub</b><p>Meta ou TikTok, avec le lien suivi.</p></div>
    <div><b>2. Le formulaire</b><p>Le client remplit le formulaire de votre page de vente.</p></div>
    <div><b>3. L'arrivée ici</b><p>La commande apparaît toute seule en « Nouvelle », avec sa source et sa campagne.</p></div>
-   <div><b>4. Le suivi</b><p>Appel, préparation, livraison : chaque étape est datée.</p></div>
+   <div><b>4. Le suivi</b><p>Appel, expédition, livraison : chaque étape est datée.</p></div>
   </div><div class="row" style="margin-top:12px"><button data-act="import">Importer un CSV</button></div></div>
  </div>`,
  fill(){
@@ -852,7 +840,8 @@ V.settings={t:'Réglages',
 
 /* ---------- routage ---------- */
 function go(){
- const h=location.hash.slice(1);route=V[h]?h:'dashboard';
+ let h=location.hash.slice(1);if(h==='prep')h='prepared'; // ancienne page « En préparation »
+ route=V[h]?h:'dashboard';
  sel.clear();ordLimit=50;colOpen=false;
  $('ttl').textContent=V[route].t;
  $('view').innerHTML=V[route].shell();
@@ -959,11 +948,11 @@ async function loadDemo(){
  const N=['Aïcha K.','Yao M.','Fatou D.','Kouassi B.','Mariam T.','Ibrahim S.','Grace A.','Serge N.','Awa C.','Junior E.','Nadia O.','Paul G.','Rokia F.','Didier L.','Salif T.','Estelle Y.'];
  const VI=['Abidjan','Bouaké','Yamoussoukro','San-Pédro','Abidjan','Daloa'];
  const C={meta:['Montre – Promo Noël','Lisseur – Vidéo avis'],tiktok:['Blender – UGC','Montre – Unboxing'],whatsapp:['Relance clients']};
- const Sx=['nouvelle','nouvelle','nouvelle','injoignable','confirmee','confirmee','preparee','preparee','expediee','expediee','livree','livree','livree','livree','retour','annulee'];
+ const Sx=['nouvelle','nouvelle','nouvelle','injoignable','confirmee','confirmee','confirmee','confirmee','expediee','expediee','livree','livree','livree','livree','retour','annulee'];
  let num;try{num=await newNums(16)}catch(er){fail(er);return}const now=Date.now();toast('Chargement des exemples…');
  for(let i=0;i<16;i++){
   const p=P[i%4],src=['meta','tiktok','meta','tiktok','whatsapp','meta'][i%6],st=Sx[i],t=now-(i*9+1)*3600e3,q=i%5===0?2:1;
-  const path=['nouvelle','confirmee','preparee','expediee',st].filter((s,j,a)=>a.indexOf(s)===j);const upto=['injoignable','annulee'].includes(st)?['nouvelle',st]:path.slice(0,path.indexOf(st)+1);
+  const path=['nouvelle','confirmee','expediee',st].filter((s,j,a)=>a.indexOf(s)===j);const upto=['injoignable','annulee'].includes(st)?['nouvelle',st]:path.slice(0,path.indexOf(st)+1);
   await put('orders',{id:nid(),num:num++,cree:t,client:N[i],tel:'07 00 00 0'+String(i).padStart(2,'0'),ville:VI[i%6],adr:'Quartier '+(i+1),produit:p[0],qte:q,prix:p[1]*q,source:src,camp:C[src][i%C[src].length],statut:st,notes:'',livreur:['expediee','livree','retour'].includes(st)?['Moussa','Ali'][i%2]:'',demo:true,hist:upto.map((s,j)=>({s,t:t+j*3*3600e3})),calls:st==='nouvelle'?[]:[{t:t+3600e3,r:st==='injoignable'?'Injoignable':st==='annulee'?'Annulée':'Confirmée'}],raison:st==='annulee'?'Trop cher':''}).catch(fail);
  }
  toast('16 commandes d’exemple chargées');
@@ -989,10 +978,9 @@ document.addEventListener('click',async e=>{
   ccpick:()=>{ccCur=id;drawCard();V.calls.fill()},ccok:()=>ccAct('ok'),ccno:()=>ccAct('no'),cccancel:()=>ccAct('cancel'),cclater:()=>ccAct('later'),
   ccnow:async()=>{const o=orders.find(x=>x.id===id);if(o){ccCur=id;await put('orders',{...structuredClone(o),rappel:0}).catch(fail);drawCard();V.calls.fill()}},
   selall:()=>{document.querySelectorAll('[data-sel]').forEach(c=>sel.add(c.dataset.sel));refresh()},
-  prepone:()=>setStatus(id,'preparee'),prepbulk:()=>bulk([...sel].filter(i=>orders.find(o=>o.id===i)?.statut==='confirmee'),'preparee'),
   prtab:()=>{prTab=id;sel.clear();refresh()},
   shipone:()=>{const lv=document.querySelector(`[data-liv="${CSS.escape(id)}"]`)?.value.trim()||'';setStatus(id,'expediee',lv?{livreur:lv}:{})},
-  shipbulk:()=>{const lv=$('pr_liv').value.trim();bulk([...sel].filter(i=>orders.find(o=>o.id===i)?.statut==='preparee'),'expediee',lv?{livreur:lv}:{})},
+  shipbulk:()=>{const lv=$('pr_liv').value.trim();bulk([...sel].filter(i=>orders.find(o=>o.id===i)?.statut==='confirmee'),'expediee',lv?{livreur:lv}:{})},
   deliv:()=>setStatus(id,'livree'),ret:()=>setStatus(id,'retour'),
   'dl-labels':dlLabels,
   copylink:async()=>{try{await navigator.clipboard.writeText($('ub_out').textContent);toast('Lien copié')}catch{toast('Copie refusée : sélectionnez le lien à la main.')}},
@@ -1032,6 +1020,8 @@ async function sync(manual){
  if(syncing||!API||!KEY)return;syncing=true;
  try{
   const j=await api('tout'),now=Date.now();
+  // L'étape « Préparée » n'existe plus : ces commandes redeviennent « Confirmée ».
+  for(const o of j.orders||[]){if(o.statut==='preparee')o.statut='confirmee';if(o.avant==='preparee')o.avant='confirmee'}
   for(const k in pending)if(now-pending[k]>30000)delete pending[k];
   const keep=(arr,loc)=>{const m=new Map(arr.map(o=>[o.id,o]));for(const id in pending){const l=loc.find(o=>o.id===id);if(l)m.set(id,l);else m.delete(id)}return [...m.values()]};
   const fresh=keep(j.orders||[],[...orders,...trash]);
