@@ -260,6 +260,10 @@ dialog .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .note{font-size:14px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
 /* finitions */
+.cbt{display:block;max-width:100%;min-height:0;border:0;background:none;padding:4px 0;font-size:12.5px;font-weight:600;color:var(--mute);text-align:left;text-decoration:underline;overflow-wrap:anywhere}
+.cbt.on{border-radius:0;color:inherit;text-decoration:none;border-left:3px solid var(--g);padding-left:8px;white-space:pre-line}
+.ot .co{max-width:165px}.ot .co .cbt,.ot .co small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ot .co small{display:block;color:var(--mute)}
+@media(max-width:700px){.ot .co{max-width:none}.ot .co .cbt,.ot .co small{white-space:normal}.cbt{padding-block:8px}}
 .rq{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rq button.on{background:color-mix(in srgb,var(--g) 14%,transparent);border-color:var(--g);color:var(--g2)}
 .ot .rap{display:block;min-height:0;border:0;background:none;padding:3px 0 0 11px;font-size:11.5px;font-weight:700;color:var(--mute);text-decoration:underline;white-space:nowrap}.ot .rap.du{color:var(--red)}
 @media(min-width:1001px){.sts.s5{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -315,7 +319,8 @@ input,select,textarea{color:var(--ink);font-weight:500}
   <label>Statut <select id="f_statut"></select></label>
   <label id="f_rapl">Rappeler le <input id="f_rappel" type="datetime-local"></label>
   <label>Livreur <input id="f_livreur" autocomplete="off" list="livs"></label>
-  <label class="full">Notes <textarea id="f_notes" style="min-height:64px"></textarea></label>
+  <label class="full"><span id="f_comlab">Commentaire</span> <textarea id="f_com" style="min-height:56px"></textarea></label>
+  <label class="full">Note générale <textarea id="f_notes" style="min-height:64px"></textarea></label>
   <p class="full note" id="f_hist"></p>
   <div class="btns full"><button type="button" class="red" id="f_del">Supprimer</button><span style="flex:1"></span><button type="button" id="f_cancel">Fermer</button><button class="pri">Enregistrer</button></div>
  </form>
@@ -323,12 +328,21 @@ input,select,textarea{color:var(--ink);font-weight:500}
 
 <dialog id="vdlg" aria-label="Détail de la commande"><div class="fiche" id="vbody"></div></dialog>
 
+<dialog id="kdlg">
+ <form id="kf">
+  <h2 class="full" id="ktitle" style="margin:0">Commentaire</h2>
+  <label class="full"><span id="klab">Commentaire</span> <textarea id="k_com" style="min-height:96px"></textarea></label>
+  <div class="btns full"><button type="button" id="k_cancel">Fermer</button><button class="pri" id="k_ok">Enregistrer</button></div>
+ </form>
+</dialog>
+
 <dialog id="rdlg">
  <form id="rf">
   <h2 class="full" id="rtitle" style="margin:0">Reporter la commande</h2>
   <p class="full note">La commande reviendra toute seule dans la file d’appels à cette date.</p>
   <div class="full rq" id="rq"><button type="button" data-j="1">Demain</button><button type="button" data-j="2">Après-demain</button><button type="button" data-j="3">Dans 3 jours</button><button type="button" data-j="7">Dans une semaine</button></div>
   <label class="full">Rappeler le <input id="r_date" type="datetime-local" required></label>
+  <label class="full">Motif ou commentaire <textarea id="r_com" style="min-height:64px" placeholder="Ex. : attend son salaire, en voyage…"></textarea></label>
   <p class="full note" id="rmsg" role="alert" style="color:var(--red)"></p>
   <div class="btns full"><button type="button" id="r_cancel">Fermer</button><button class="pri">Reporter</button></div>
  </form>
@@ -366,7 +380,7 @@ input,select,textarea{color:var(--ink);font-weight:500}
  </form>
 </dialog>
 <datalist id="camps"></datalist><datalist id="prods"></datalist><datalist id="livs"></datalist>
-<div id="toast" role="status"><span id="tmsg"></span><button id="tundo">Annuler</button></div>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tcom" data-act="com" style="display:none">Commenter</button><button id="tundo">Annuler</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
 <script>
@@ -402,7 +416,7 @@ const I={
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
 const MENU=[
  ['Opérations',[['dashboard','Tableau de bord'],['workspace','Mon espace'],['calls','Centre d\'appels']]],
- ['Expédition',[['orders','Toutes les commandes'],['trash','Commandes supprimées'],['prepared','À expédier'],['labels','Étiquettes']]],
+ ['Commandes',[['orders','Toutes les commandes'],['trash','Commandes supprimées'],['prepared','Colis préparés'],['labels','Étiquettes']]],
  ['Publicité',[['ads','Publicités']]],
  ['Support',[['tickets','Tickets'],['settings','Réglages']]]];
 
@@ -481,21 +495,32 @@ async function restore(id){
 }
 async function saveCfg(){refresh();await api('majConfig',{cfg})}
 async function newNums(n=1){return (await api('numero',{n})).num}
-function toast(msg,undo){$('tmsg').textContent=msg;undoFn=undo||null;$('tundo').style.display=undo?'':'none';$('toast').style.display='flex';clearTimeout(tTimer);tTimer=setTimeout(()=>$('toast').style.display='none',6000)}
+function toast(msg,undo,com){$('tcom').style.display=com?'':'none';$('tcom').dataset.id=com||'';$('tmsg').textContent=msg;undoFn=undo||null;$('tundo').style.display=undo?'':'none';$('toast').style.display='flex';clearTimeout(tTimer);tTimer=setTimeout(()=>$('toast').style.display='none',6000)}
 const fail=e=>toast('Échec de l’enregistrement : '+(e?.message||e));
 
 // Quitter « Reportée » efface la date de rappel.
 const finReport=(o,to)=>o.statut==='reportee'&&to!=='reportee'?{rappel:0}:{};
-async function setStatus(id,to,extra={}){
+// Le commentaire appartient à l'état : il est gardé avec lui dans l'historique ({s,t,c}).
+const etatDe=o=>(o.hist||[]).filter(h=>h.s===o.statut).pop();
+const comOf=o=>etatDe(o)?.c||'';
+function setCom(n,c){
+ let i=(n.hist||[]).findLastIndex(h=>h.s===n.statut);n.hist=[...(n.hist||[])];
+ if(i<0){if(!c)return;i=n.hist.push({s:n.statut,t:n.cree||Date.now()})-1} // étape sans date connue : ne pas la faire passer pour récente
+ const{c:_,...h}=n.hist[i];n.hist[i]=c?{...h,c}:h;
+}
+const comBtn=o=>{const c=comOf(o);return `<button type="button" class="cbt ${c?'on':''}" data-act="com" data-id="${esc(o.id)}" title="${c?esc(c):'Ajouter un commentaire'}">${c?esc(c):'+ Commentaire'}</button>`};
+async function setStatus(id,to,extra={},com){
  const o=orders.find(x=>x.id===id);if(!o)return;
  const before=structuredClone(o),n={...structuredClone(o),...finReport(o,to),...extra};
  if(o.statut!==to){n.statut=to;n.hist=[...(o.hist||[]),{s:to,t:Date.now()}]}
- try{await put('orders',n);toast(`#${o.num} → ${stOf(to).l}${to==='reportee'&&n.rappel?', rappel le '+fmtN(n.rappel):''}`,()=>put('orders',before))}catch(e){fail(e)}
+ if(com!==undefined)setCom(n,com);
+ try{await put('orders',n);toast(`#${o.num} → ${stOf(to).l}${to==='reportee'&&n.rappel?', rappel le '+fmtN(n.rappel):''}`,()=>put('orders',before),com?null:id)}catch(e){fail(e)}
 }
-async function bulk(ids,to,extra={}){
+async function bulk(ids,to,extra={},com=''){
  const t=Date.now();let n=0;
  for(const id of ids){const o=orders.find(x=>x.id===id);if(!o)continue;
   const x={...structuredClone(o),...finReport(o,to),...extra};if(o.statut!==to){x.statut=to;x.hist=[...(o.hist||[]),{s:to,t}]}
+  if(com)setCom(x,com);
   await put('orders',x).then(()=>n++,fail)}
  sel.clear();refresh();toast(n+' commande(s) → '+stOf(to).l);
 }
@@ -611,7 +636,7 @@ V.workspace={t:'Mon espace',
   const now=Date.now(),c=counts(),due=orders.filter(o=>o.rappel&&o.rappel<=now&&AAPPELER.includes(o.statut)).length;
   const late=orders.filter(o=>o.statut==='expediee'&&now-lastT(o,'expediee')>3*864e5).length;
   const today=orders.filter(o=>o.cree>=day0()).length,callsToday=orders.reduce((a,o)=>a+(o.calls||[]).filter(x=>x.t>=day0()).length,0);
-  const T=[[c.calls,'Clients à appeler',`dont ${due} rappel(s) programmé(s) à faire`,'calls'],[orders.filter(o=>o.statut==='attente').length,'Dépôts attendus','clients qui doivent encore faire leur dépôt','calls'],[c.prepared,'Colis à expédier','commandes confirmées, en attente du livreur','prepared'],[c.labels,'Étiquettes à imprimer','commandes confirmées sans étiquette','labels'],[late,'Livraisons à relancer','en livraison depuis plus de 3 jours','prepared'],[c.tickets,'Tickets ouverts','à traiter','tickets']];
+  const T=[[c.calls,'Clients à appeler',`dont ${due} rappel(s) programmé(s) à faire`,'calls'],[orders.filter(o=>o.statut==='attente').length,'Dépôts attendus','clients qui doivent encore faire leur dépôt','calls'],[c.prepared,'Colis préparés','commandes confirmées, en attente du livreur','prepared'],[c.labels,'Étiquettes à imprimer','commandes confirmées sans étiquette','labels'],[late,'Livraisons à relancer','en livraison depuis plus de 3 jours','prepared'],[c.tickets,'Tickets ouverts','à traiter','tickets']];
   $('wtasks').innerHTML=`<h2>À faire</h2>`+T.map(([n,t,s,h])=>`<div class="task"><b style="color:${n?'var(--g2)':'var(--mute)'}">${n}</b><p>${t}<small>${s}</small></p><a href="#${h}">Ouvrir</a></div>`).join('')+`<p class="note" style="margin-top:12px">Aujourd'hui : ${today} nouvelle(s) commande(s), ${callsToday} appel(s) passé(s).</p>`;
   const ev=[];orders.forEach(o=>(o.hist||[]).forEach(h=>ev.push({t:h.t,o,s:h.s})));
   ev.sort((a,b)=>b.t-a.t);
@@ -629,9 +654,9 @@ V.calls={t:'Centre d\'appels',
   $('ccstat').textContent=`${q.length} à appeler · aujourd'hui : ${ct} appel(s), ${cf} confirmée(s)`;
   if(!ccCur||!q.find(o=>o.id===ccCur)){const prev=ccCur;ccCur=q[0]?.id||null;if(prev!==ccCur||!$('cc_adr'))drawCard()}
   else if(!$('cc_adr'))drawCard();
-  $('ccq').innerHTML=q.map(o=>`<div class="item ${o.id===ccCur?'sel':''}" data-act="ccpick" data-id="${esc(o.id)}" tabindex="0"><div class="a"><span>${esc(o.client)}</span>${pill(o.statut)}</div><div class="m">#${esc(o.num)} · ${esc(o.produit)} · ${esc(o.ville||'')}<br>${(o.calls||[]).length} appel(s) · reçue ${fmtD(o.cree)}</div></div>`).join('')||'<p class="note">File vide.</p>';
-  $('ccl').innerHTML=later.map(o=>`<div class="item"><div class="a"><span>${esc(o.client)}</span>${pill(o.statut)}</div><div class="m">#${esc(o.num)} · rappel le ${fmtN(o.rappel)}</div><div class="b"><button class="sm" data-act="report" data-id="${esc(o.id)}">Changer la date</button><button class="sm" data-act="ccnow" data-id="${esc(o.id)}">Appeler maintenant</button></div></div>`).join('')||'<p class="note">Aucun.</p>';
-  $('ccd').innerHTML=orders.filter(o=>o.statut==='attente').sort((a,b)=>lastT(a,'attente')-lastT(b,'attente')).map(o=>`<div class="item"><div class="a"><span>${esc(o.client)}</span><span>${esc(money(o.prix))}</span></div><div class="m">#${esc(o.num)} · ${esc(o.tel)} · en attente depuis le ${fmtN(lastT(o,'attente')||o.cree)}</div><div class="b"><button class="sm pri" data-act="depot" data-id="${esc(o.id)}">Dépôt reçu</button><button class="sm" data-act="view" data-id="${esc(o.id)}">Détails</button></div></div>`).join('')||'<p class="note">Aucune.</p>';
+  $('ccq').innerHTML=q.map(o=>`<div class="item ${o.id===ccCur?'sel':''}" data-act="ccpick" data-id="${esc(o.id)}" tabindex="0"><div class="a"><span>${esc(o.client)}</span>${pill(o.statut)}</div><div class="m">#${esc(o.num)} · ${esc(o.produit)} · ${esc(o.ville||'')}<br>${(o.calls||[]).length} appel(s) · reçue ${fmtD(o.cree)}${comOf(o)?`<br><b>${esc(comOf(o))}</b>`:''}</div></div>`).join('')||'<p class="note">File vide.</p>';
+  $('ccl').innerHTML=later.map(o=>`<div class="item"><div class="a"><span>${esc(o.client)}</span>${pill(o.statut)}</div><div class="m">#${esc(o.num)} · rappel le ${fmtN(o.rappel)}</div>${comBtn(o)}<div class="b"><button class="sm" data-act="report" data-id="${esc(o.id)}">Changer la date</button><button class="sm" data-act="ccnow" data-id="${esc(o.id)}">Appeler maintenant</button></div></div>`).join('')||'<p class="note">Aucun.</p>';
+  $('ccd').innerHTML=orders.filter(o=>o.statut==='attente').sort((a,b)=>lastT(a,'attente')-lastT(b,'attente')).map(o=>`<div class="item"><div class="a"><span>${esc(o.client)}</span><span>${esc(money(o.prix))}</span></div><div class="m">#${esc(o.num)} · ${esc(o.tel)} · en attente depuis le ${fmtN(lastT(o,'attente')||o.cree)}</div>${comBtn(o)}<div class="b"><button class="sm pri" data-act="depot" data-id="${esc(o.id)}">Dépôt reçu</button><button class="sm" data-act="view" data-id="${esc(o.id)}">Détails</button></div></div>`).join('')||'<p class="note">Aucune.</p>';
  }};
 function drawCard(){
  const o=orders.find(x=>x.id===ccCur),el=$('ccard');if(!el)return;
@@ -641,14 +666,16 @@ function drawCard(){
  <p class="phone" style="margin:8px 0">${esc(o.tel||'Pas de numéro')}</p>
  <div class="row">${tel?`<a href="tel:${esc(tel)}"><button class="pri" type="button" tabindex="-1">Appeler</button></a><a href="${esc(waLink(o))}" target="_blank" rel="noopener"><button type="button" tabindex="-1" style="background:#25d366;color:#fff;border-color:#25d366">WhatsApp${isExped(o)?' · Expédition':''}</button></a>`:''}${spill(o.source)}<span class="note">${esc(o.camp||'')}</span></div>
  <p class="note" style="margin:10px 0">${esc(o.qte)}× ${esc(o.produit)} · reçue ${fmtD(o.cree)}</p>
+ <div class="row" style="margin:0 0 10px"><span class="note">${esc(stOf(o.statut).l)} :</span><span id="cc_last">${comBtn(o)}</span></div>
  <div class="f2">
   <label>Ville <input id="cc_ville" value="${esc(o.ville)}"></label>
   <label>Adresse / quartier <input id="cc_adr" value="${esc(o.adr)}"></label>
   <label>Quantité <input id="cc_qte" type="number" min="1" value="${esc(o.qte)}"></label>
   <label>Montant à encaisser <input id="cc_prix" type="number" min="0" value="${esc(o.prix)}"></label>
  </div>
- <label style="margin-top:12px">Notes de l'appel <textarea id="cc_notes" style="min-height:64px">${esc(o.notes)}</textarea></label>
+ <label style="margin-top:12px">Note générale sur la commande <textarea id="cc_notes" style="min-height:44px">${esc(o.notes)}</textarea></label>
  <h2 style="margin-top:16px">Résultat de l'appel</h2>
+ <label style="margin-bottom:10px">Motif ou commentaire <textarea id="cc_com" style="min-height:56px" placeholder="Écrivez ici, puis choisissez le résultat"></textarea></label>
  <div class="acts">
   <button class="pri" data-act="ccok">Confirmée</button>
   <button data-act="ccreport" style="border-color:#0891b2">Reportée</button>
@@ -660,20 +687,21 @@ function drawCard(){
   <label>Motif d'annulation <select id="cc_why"><option>Ne veut plus</option><option>Trop cher</option><option>Faux numéro</option><option>Commande en double</option><option>Hors zone de livraison</option><option>Autre</option></select></label>
   <label>Rappeler aujourd’hui <span class="row" style="flex-wrap:nowrap"><select id="cc_when"><option value="1">dans 1 h</option><option value="3">dans 3 h</option></select><button class="sm" data-act="cclater">OK</button></span></label>
  </div>
- <p class="calls" style="margin-top:12px">${(o.calls||[]).length?'Appels : '+(o.calls||[]).map(c=>esc(c.r)+' ('+fmtD(c.t)+')').join(' · '):'Aucun appel encore.'}</p>`;
+ <p class="calls" style="margin-top:12px">${(o.calls||[]).length?'Appels : '+(o.calls||[]).map(c=>esc(c.r)+' ('+fmtD(c.t)+')'+(c.c?' : '+esc(c.c):'')).join(' · '):'Aucun appel encore.'}</p>`;
 }
-async function ccAct(kind,date){
+async function ccAct(kind,date,com=$('cc_com').value.trim()){
  const o=orders.find(x=>x.id===ccCur);if(!o)return;
  const n=structuredClone(o),t=Date.now();
  n.ville=$('cc_ville').value.trim();n.adr=$('cc_adr').value.trim();n.qte=+$('cc_qte').value||1;n.prix=+$('cc_prix').value||0;n.notes=$('cc_notes').value.trim();
  const lab={ok:'Confirmée',no:'Injoignable',cancel:'Annulée',later:'Rappel demandé',report:'Reportée',depot:'Attente de dépôt'}[kind];
- n.calls=[...(o.calls||[]),{t,r:lab}];
+ n.calls=[...(o.calls||[]),{t,r:lab,...(com?{c:com}:{})}];
  const to={ok:'confirmee',no:'injoignable',cancel:'annulee',later:o.statut,report:'reportee',depot:'attente'}[kind];
  if(kind==='cancel')n.raison=$('cc_why').value;
  if(kind==='later')n.rappel=t+$('cc_when').value*3600e3;
  else if(kind==='report')n.rappel=date;
  else n.rappel=kind==='no'?t+3600e3*2:0;
  if(to!==o.statut){n.statut=to;n.hist=[...(o.hist||[]),{s:to,t}]}
+ if(com||kind==='report')setCom(n,com);
  ccCur=null;
  try{await put('orders',n);toast(`#${o.num} : ${lab}${kind==='no'?' (rappel dans 2 h)':kind==='report'?', rappel le '+fmtN(date):''}`,()=>put('orders',o))}catch(e){fail(e)}
  if(route==='calls'){V.calls.fill()}
@@ -694,7 +722,7 @@ const COLS=[
  ['prix','Montant','am',o=>amount(o.prix)],
  ['st','Statut','st',o=>stSelect(o)],
  ['src','Source','',o=>spill(o.source)],
- ['notes','Commentaire','cut',o=>esc(o.notes)],
+ ['notes','Commentaire','co',o=>comBtn(o)+(o.notes?`<small title="${esc(o.notes)}">Note : ${esc(o.notes)}</small>`:'')],
  ['cree','Créée le','dt',o=>fmtN(o.cree)],
  ['maj','Modifiée le','dt',o=>fmtN(majT(o))]];
 let hidden=new Set(ls.get('cmd_cols',['src'])),colOpen=false;
@@ -708,7 +736,7 @@ V.orders={t:'Toutes les commandes',
   $('ocount').textContent=`${v.length} commande(s) sur ${orders.length}`;
   if(!orders.length){$('osel').innerHTML='';$('otbl').innerHTML=emptyState('Aucune commande','Ajoutez ou importez vos premières commandes.',startBtns);return}
   const ids=new Set(v.map(o=>o.id));for(const x of sel)if(!ids.has(x))sel.delete(x);
-  const pg=v.slice(0,ordLimit),cs=COLS.filter(c=>!hidden.has(c[0])),all=pg.length&&pg.every(o=>sel.has(o.id)),lab={notes:'Commentaire',cree:'Créée le',maj:'Modifiée le'};
+  const pg=v.slice(0,ordLimit),cs=COLS.filter(c=>!hidden.has(c[0])),all=pg.length&&pg.every(o=>sel.has(o.id)),lab={cree:'Créée le',maj:'Modifiée le'};
   if(!sel.size)$('osel').innerHTML='';
   else{if(!$('bst'))$('osel').innerHTML=`<div class="selbar row"><span id="bn"></span><select id="bst" aria-label="Nouveau statut" style="width:auto">${ST.map(x=>`<option value="${x.k}">${x.l}</option>`).join('')}</select><button class="sm pri" data-act="obulk">Changer le statut</button><button class="sm" data-act="unsel">Désélectionner</button></div>`;$('bn').textContent=sel.size+' sélectionnée(s)'}
   const x=$('otbl').scrollLeft;
@@ -717,13 +745,13 @@ V.orders={t:'Toutes les commandes',
  }};
 function viewOrder(o){
  if(!o)return;
- const L=[['Client',esc(o.client)],['Téléphone',esc(o.tel)],['Adresse',esc(adrOf(o))],['Montant',esc(money(o.prix))],['Source',spill(o.source)+' '+esc(o.camp||'')],['Livreur',esc(o.livreur)],['Commentaire',esc(o.notes)],['Motif',o.statut==='annulee'?esc(o.raison):''],['À rappeler le',AAPPELER.includes(o.statut)&&o.rappel?fmtN(o.rappel):''],['Avant suppression',o.statut==='supprimee'?pill(o.avant):''],['Créée le',fmtN(o.cree)],['Supprimée le',o.statut==='supprimee'?fmtN(delT(o)):''],['Historique',(o.hist||[]).map(h=>esc(stOf(h.s).l)+' · '+fmtN(h.t)).join('<br>')],['Appels',(o.calls||[]).map(c=>esc(c.r)+' · '+fmtN(c.t)).join('<br>')]];
+ const L=[['Client',esc(o.client)],['Téléphone',esc(o.tel)],['Adresse',esc(adrOf(o))],['Montant',esc(money(o.prix))],['Source',spill(o.source)+' '+esc(o.camp||'')],['Livreur',esc(o.livreur)],['Commentaire',esc(comOf(o))],['Note générale',esc(o.notes)],['Motif',o.statut==='annulee'?esc(o.raison):''],['À rappeler le',AAPPELER.includes(o.statut)&&o.rappel?fmtN(o.rappel):''],['Avant suppression',o.statut==='supprimee'?pill(o.avant):''],['Créée le',fmtN(o.cree)],['Supprimée le',o.statut==='supprimee'?fmtN(delT(o)):''],['Historique',(o.hist||[]).map(h=>esc(stOf(h.s).l)+' · '+fmtN(h.t)+(h.c?'<br><i>« '+esc(h.c)+' »</i>':'')).join('<br>')],['Appels',(o.calls||[]).map(c=>esc(c.r)+' · '+fmtN(c.t)+(c.c?'<br><i>« '+esc(c.c)+' »</i>':'')).join('<br>')]];
  $('vbody').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Commande #${esc(o.num)}</h2>${pill(o.statut)}</div>${prodCell(o)}<dl>${L.filter(x=>x[1]).map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl><div class="row" style="justify-content:flex-end">${waNum(o.tel)?`<a href="${esc(waLink(o))}" target="_blank" rel="noopener">WhatsApp</a>`:''}<span style="flex:1"></span><button data-act="vclose">Fermer</button>${o.statut==='supprimee'?`<button class="pri" data-act="restore" data-id="${esc(o.id)}">Restaurer</button>`:`<button class="pri" data-act="vedit" data-id="${esc(o.id)}">Modifier</button>`}</div>`;
  if(!$('vdlg').open)$('vdlg').showModal();
 }
 function filtered(){
  const q=($('oq')?.value||'').trim().toLowerCase(),st=$('ost')?.value,sr=$('osrc')?.value,rg=range('oper');
- return orders.filter(o=>(!st||o.statut===st)&&(!sr||o.source===sr)&&inR(o,rg)&&(!q||[o.client,o.tel,o.ville,o.adr,o.produit,o.camp,o.num,'#'+o.num].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.cree-a.cree);
+ return orders.filter(o=>(!st||o.statut===st)&&(!sr||o.source===sr)&&inR(o,rg)&&(!q||[o.client,o.tel,o.ville,o.adr,o.produit,o.camp,o.notes,comOf(o),o.num,'#'+o.num].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.cree-a.cree);
 }
 
 /* Commandes supprimées */
@@ -739,20 +767,20 @@ V.trash={t:'Commandes supprimées',
   $('ttbl').scrollLeft=x;
  }};
 
-/* À expédier */
-V.prepared={t:'À expédier',
- shell:()=>`<div class="hd"><div><h1>Colis à expédier</h1><p>Les commandes confirmées arrivent ici directement.</p></div><div class="tabs" role="tablist"><button data-act="prtab" data-id="ship" id="tb_ship">À expédier</button><button data-act="prtab" data-id="out" id="tb_out">En livraison</button></div></div><div id="prsum"></div><div id="prbulk"></div><div class="list" id="prlist"></div>`,
+/* Colis préparés */
+V.prepared={t:'Colis préparés',
+ shell:()=>`<div class="hd"><div><h1>Colis préparés</h1><p>Les commandes confirmées arrivent ici directement.</p></div><div class="tabs" role="tablist"><button data-act="prtab" data-id="ship" id="tb_ship">Préparés</button><button data-act="prtab" data-id="out" id="tb_out">En livraison</button></div></div><div id="prsum"></div><div id="prbulk"></div><div class="list" id="prlist"></div>`,
  fill(){
   $('tb_ship').className=prTab==='ship'?'on':'';$('tb_out').className=prTab==='out'?'on':'';
   if(prTab==='ship'){
    const v=orders.filter(o=>o.statut==='confirmee').sort((a,b)=>lastT(a,'confirmee')-lastT(b,'confirmee')),sum={};v.forEach(o=>sum[o.produit]=(sum[o.produit]||0)+(+o.qte||1));
-   if(!$('pr_liv'))$('prbulk').innerHTML=`<div class="box row" style="margin-bottom:12px"><input id="pr_liv" list="livs" placeholder="Nom du livreur" style="flex:1 1 200px;width:auto" aria-label="Livreur pour la sélection"><button class="pri" data-act="shipbulk">Expédier la sélection</button><button class="sm" data-act="selall">Tout sélectionner</button></div>`;
+   if(!$('pr_liv'))$('prbulk').innerHTML=`<div class="box row" style="margin-bottom:12px"><input id="pr_liv" list="livs" placeholder="Nom du livreur" style="flex:1 1 200px;width:auto" aria-label="Livreur pour la sélection"><button class="pri" data-act="shipbulk">Mettre la sélection en livraison</button><button class="sm" data-act="selall">Tout sélectionner</button></div>`;
    $('prsum').innerHTML=v.length?`<div class="box" style="margin-bottom:12px"><h2>Produits à sortir</h2><div class="row">${Object.entries(sum).map(([p,n])=>`<span class="pill light">${n}× ${esc(p)}</span>`).join('')}</div></div>`:'';
-   $('prlist').innerHTML=v.map(o=>`<div class="item ${sel.has(o.id)?'sel':''}"><div class="a"><label class="chk"><input type="checkbox" data-sel="${esc(o.id)}" ${sel.has(o.id)?'checked':''}>#${esc(o.num)} · ${esc(o.client)}</label><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.qte)}× ${esc(o.produit)} · ${esc(o.ville)} ${esc(o.adr)} · ${esc(o.tel)}${o.notes?'<br>Note : '+esc(o.notes):''}</div><div class="b"><input class="spend" style="width:180px;text-align:left" list="livs" placeholder="Livreur" value="${esc(o.livreur)}" data-liv="${esc(o.id)}" aria-label="Livreur"><button class="sm pri" data-act="shipone" data-id="${esc(o.id)}">Expédier</button><button class="sm" data-act="open" data-id="${esc(o.id)}">Détails</button>${o.etiq?'':'<a href="#labels" class="note">étiquette non imprimée</a>'}</div></div>`).join('')||emptyState('Aucun colis en attente','Les commandes confirmées au centre d’appels arrivent ici.');
+   $('prlist').innerHTML=v.map(o=>`<div class="item ${sel.has(o.id)?'sel':''}"><div class="a"><label class="chk"><input type="checkbox" data-sel="${esc(o.id)}" ${sel.has(o.id)?'checked':''}>#${esc(o.num)} · ${esc(o.client)}</label><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.qte)}× ${esc(o.produit)} · ${esc(o.ville)} ${esc(o.adr)} · ${esc(o.tel)}${o.notes?'<br>Note : '+esc(o.notes):''}</div>${comBtn(o)}<div class="b"><input class="spend" style="width:180px;text-align:left" list="livs" placeholder="Livreur" value="${esc(o.livreur)}" data-liv="${esc(o.id)}" aria-label="Livreur"><button class="sm pri" data-act="shipone" data-id="${esc(o.id)}">Mettre en livraison</button><button class="sm" data-act="open" data-id="${esc(o.id)}">Détails</button>${o.etiq?'':'<a href="#labels" class="note">étiquette non imprimée</a>'}</div></div>`).join('')||emptyState('Aucun colis en attente','Les commandes confirmées au centre d’appels arrivent ici.');
   }else{
    $('prbulk').innerHTML=$('prsum').innerHTML='';
    const now=Date.now(),v=orders.filter(o=>o.statut==='expediee').sort((a,b)=>lastT(a,'expediee')-lastT(b,'expediee'));
-   $('prlist').innerHTML=v.map(o=>{const d=Math.floor((now-lastT(o,'expediee'))/864e5);return `<div class="item"><div class="a"><span>#${esc(o.num)} · ${esc(o.client)}</span><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.produit)} · ${esc(o.ville)} · ${esc(o.tel)}<br>Livreur : ${esc(o.livreur||'—')} · expédié ${fmtD(lastT(o,'expediee'))} ${d>3?`<b style="color:var(--red)">· ${d} jours, à relancer</b>`:''}</div><div class="b"><button class="sm pri" data-act="deliv" data-id="${esc(o.id)}">Livrée et payée</button><button class="sm red" data-act="ret" data-id="${esc(o.id)}">Retournée</button></div></div>`}).join('')||emptyState('Aucun colis en livraison','');
+   $('prlist').innerHTML=v.map(o=>{const d=Math.floor((now-lastT(o,'expediee'))/864e5);return `<div class="item"><div class="a"><span>#${esc(o.num)} · ${esc(o.client)}</span><span>${esc(money(o.prix))}</span></div><div class="m">${esc(o.produit)} · ${esc(o.ville)} · ${esc(o.tel)}<br>Livreur : ${esc(o.livreur||'—')} · parti le ${fmtD(lastT(o,'expediee'))} ${d>3?`<b style="color:var(--red)">· ${d} jours, à relancer</b>`:''}</div>${comBtn(o)}<div class="b"><button class="sm pri" data-act="deliv" data-id="${esc(o.id)}">Livrée et payée</button><button class="sm red" data-act="ret" data-id="${esc(o.id)}">Retournée</button></div></div>`}).join('')||emptyState('Aucun colis en livraison','');
   }
  }};
 
@@ -795,7 +823,7 @@ V.ads={t:'Publicités',
    <div><b>1. La pub</b><p>Meta ou TikTok, avec le lien suivi.</p></div>
    <div><b>2. Le formulaire</b><p>Le client remplit le formulaire de votre page de vente.</p></div>
    <div><b>3. L'arrivée ici</b><p>La commande apparaît toute seule en « Nouvelle », avec sa source et sa campagne.</p></div>
-   <div><b>4. Le suivi</b><p>Appel, expédition, livraison : chaque étape est datée.</p></div>
+   <div><b>4. Le suivi</b><p>Appel, préparation, livraison : chaque étape est datée.</p></div>
   </div><div class="row" style="margin-top:12px"><button data-act="import">Importer un CSV</button></div></div>
  </div>`,
  fill(){
@@ -859,21 +887,26 @@ $('f_statut').innerHTML=ST.map(s=>`<option value="${s.k}">${s.l}</option>`).join
 function openForm(o){
  editing=o||null;$('ftitle').textContent=o?`Commande #${o.num}`:'Nouvelle commande';
  F.forEach(k=>$('f_'+k).value=o?(o[k]??''):({qte:1,source:'meta',statut:'nouvelle'}[k]??''));
- $('f_rappel').value=versLocal(o?.statut==='reportee'&&o.rappel?o.rappel:dansJours(1));champRappel();
+ $('f_rappel').value=versLocal(o?.statut==='reportee'&&o.rappel?o.rappel:dansJours(1));$('f_com').value=o?comOf(o):'';champRappel();
  $('f_del').style.display=o?'':'none';
- $('f_hist').textContent=o?['Historique : '+(o.hist||[]).map(h=>stOf(h.s).l+' ('+fmtD(h.t)+')').join(' → '),(o.calls||[]).length?'Appels : '+o.calls.map(c=>c.r+' ('+fmtD(c.t)+')').join(', '):'',o.raison?'Motif d’annulation : '+o.raison:''].filter(Boolean).join('\n'):'';
+ $('f_hist').textContent=o?['Historique : '+(o.hist||[]).map(h=>stOf(h.s).l+' ('+fmtD(h.t)+(h.c?' : '+h.c:'')+')').join(' → '),(o.calls||[]).length?'Appels : '+o.calls.map(c=>c.r+' ('+fmtD(c.t)+')').join(', '):'',o.raison?'Motif d’annulation : '+o.raison:''].filter(Boolean).join('\n'):'';
  $('f_hist').style.whiteSpace='pre-line';
  $('dlg').showModal();
 }
-function champRappel(){const on=$('f_statut').value==='reportee';$('f_rapl').style.display=on?'':'none';$('f_rappel').required=on}
-$('f_statut').addEventListener('change',champRappel);
+function champRappel(){const on=$('f_statut').value==='reportee';$('f_rapl').style.display=on?'':'none';$('f_rappel').required=on;$('f_comlab').textContent=`Commentaire (${stOf($('f_statut').value).l})`}
+$('f_statut').addEventListener('change',()=>{
+ // Nouvel état = nouveau commentaire, sauf si on vient d'en écrire un ; revenir en arrière remet l'ancien.
+ const old=editing?comOf(editing):'',c=$('f_com');
+ if(old&&$('f_statut').value===editing.statut){if(!c.value)c.value=old}else if(c.value===old)c.value='';
+ champRappel();
+});
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();
  const v=Object.fromEntries(F.map(k=>[k,$('f_'+k).value.trim()]));v.qte=+v.qte||1;v.prix=+v.prix||0;
  let o;try{o=editing?structuredClone(editing):{id:nid(),num:await newNums(),cree:Date.now(),hist:[],calls:[]}}catch(er){fail(er);return}
  if(!editing||editing.statut!==v.statut)o.hist=[...(o.hist||[]),{s:v.statut,t:Date.now()}];
  if(v.statut==='reportee')o.rappel=new Date($('f_rappel').value).getTime();else Object.assign(o,finReport(o,v.statut));
- Object.assign(o,v);$('dlg').close();
+ Object.assign(o,v);setCom(o,$('f_com').value.trim());$('dlg').close();
  try{await put('orders',o);toast(editing?`#${o.num} mise à jour`:`Commande #${o.num} ajoutée`);$('f').reset()}catch(e){fail(e)}
 });
 $('f_cancel').onclick=()=>$('dlg').close();
@@ -882,10 +915,23 @@ $('f_del').onclick=async()=>{const o=editing;if(!o)return;$('dlg').close();try{a
 /* reporter une commande */
 const versLocal=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
 const dansJours=n=>{const d=new Date();d.setDate(d.getDate()+n);d.setHours(9,0,0,0);return d.getTime()};
-let repCb=null;
+let repCb=null,comCb=null;
 function marqueJour(){document.querySelectorAll('#rq button').forEach(b=>b.classList.toggle('on',$('r_date').value===versLocal(dansJours(+b.dataset.j))))}
-function askReport(titre,date,cb){
- repCb=cb;$('rtitle').textContent=titre;$('rmsg').textContent='';$('r_date').value=versLocal(date>Date.now()?date:dansJours(1));marqueJour();$('rdlg').showModal();
+function askCom(titre,lab,com,ok,cb){comCb=cb;$('ktitle').textContent=titre;$('klab').textContent=lab;$('k_com').value=com;$('k_ok').textContent=ok;$('kdlg').showModal();$('k_com').focus()}
+$('k_cancel').onclick=()=>$('kdlg').close();
+$('kdlg').addEventListener('close',()=>{comCb=null});
+$('kf').addEventListener('submit',e=>{e.preventDefault();const f=comCb,c=$('k_com').value.trim();$('kdlg').close();f?.(c)});
+function commenter(id){
+ const o=orders.find(x=>x.id===id);if(!o)return;
+ askCom(`Commentaire · #${o.num} ${o.client}`,`État : ${stOf(o.statut).l}`,comOf(o),'Enregistrer',async c=>{
+  const a=orders.find(x=>x.id===id);if(!a)return;const n=structuredClone(a);
+  // L'état a pu changer sur un autre appareil pendant la saisie : le commentaire reste sur celui affiché.
+  n.statut=o.statut;setCom(n,c);n.statut=a.statut;
+  try{const p=put('orders',n);if(ccCur===id&&$('cc_last'))$('cc_last').innerHTML=comBtn(n);await p;toast(c?'Commentaire enregistré':'Commentaire retiré')}catch(e){fail(e)}
+ });
+}
+function askReport(titre,date,com,cb){
+ repCb=cb;$('r_com').value=com;$('rtitle').textContent=titre;$('rmsg').textContent='';$('r_date').value=versLocal(date>Date.now()?date:dansJours(1));marqueJour();$('rdlg').showModal();
 }
 $('rq').onclick=e=>{const j=e.target.dataset.j;if(j){$('r_date').value=versLocal(dansJours(+j));$('rmsg').textContent='';marqueJour()}};
 $('r_date').oninput=marqueJour;
@@ -894,9 +940,9 @@ $('rdlg').addEventListener('close',()=>{repCb=null;refresh()});
 $('rf').addEventListener('submit',e=>{
  e.preventDefault();const t=new Date($('r_date').value).getTime();
  if(!(t>Date.now())){$('rmsg').textContent='Choisissez une date à venir.';return}
- const f=repCb;$('rdlg').close();f?.(t);
+ const f=repCb,c=$('r_com').value.trim();$('rdlg').close();f?.(t,c);
 });
-function reporter(id){const o=orders.find(x=>x.id===id);if(o)askReport(`Reporter #${o.num} · ${o.client}`,o.rappel,t=>setStatus(id,'reportee',{rappel:t}))}
+function reporter(id){const o=orders.find(x=>x.id===id);if(o)askReport(`Reporter #${o.num} · ${o.client}`,o.rappel,o.statut==='reportee'?comOf(o):'',(t,c)=>setStatus(id,'reportee',{rappel:t},c))}
 
 /* tickets */
 $('tf').addEventListener('submit',async e=>{
@@ -936,7 +982,7 @@ $('imp_cancel').onclick=()=>$('idlg').close();
 /* export */
 function exportCSV(){
  const list=route==='orders'?filtered():orders;
- const cols=[['N°','num'],['Date',o=>fmtD(o.cree)],['Client','client'],['Téléphone','tel'],['Ville','ville'],['Adresse','adr'],['Produit','produit'],['Quantité','qte'],['Montant','prix'],['Source',o=>srcOf(o.source).l],['Campagne','camp'],['Statut',o=>stOf(o.statut).l],['Livreur','livreur'],['Rappel prévu',o=>AAPPELER.includes(o.statut)&&o.rappel?fmtN(o.rappel):''],['Appels',o=>(o.calls||[]).length],['Notes','notes']];
+ const cols=[['N°','num'],['Date',o=>fmtD(o.cree)],['Client','client'],['Téléphone','tel'],['Ville','ville'],['Adresse','adr'],['Produit','produit'],['Quantité','qte'],['Montant','prix'],['Source',o=>srcOf(o.source).l],['Campagne','camp'],['Statut',o=>stOf(o.statut).l],['Livreur','livreur'],['Rappel prévu',o=>AAPPELER.includes(o.statut)&&o.rappel?fmtN(o.rappel):''],['Appels',o=>(o.calls||[]).length],['Commentaire',comOf],['Notes','notes']];
  const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const txt='\ufeff'+[cols.map(c=>c[0]).join(';'),...list.map(o=>cols.map(([,k])=>q(typeof k==='function'?k(o):o[k])).join(';'))].join('\n');
  download('commandes.csv',txt,'text/csv');
@@ -971,9 +1017,10 @@ document.addEventListener('click',async e=>{
   restore:()=>{$('vdlg').close();restore(id)},
   view:()=>viewOrder([...orders,...trash].find(o=>o.id===id)),vclose:()=>$('vdlg').close(),vedit:()=>{$('vdlg').close();openForm(orders.find(o=>o.id===id))},
   cols:()=>{colOpen=!colOpen;$('colm').hidden=!colOpen},unsel:()=>{sel.clear();refresh()},
-  obulk:()=>{const to=$('bst').value,n=sel.size;if(to==='reportee'){const ids=[...sel];askReport(`Reporter ${n} commande(s)`,0,t=>bulk(ids,to,{rappel:t}))}else if(confirm(`Passer ${n} commande(s) en « ${stOf(to).l} » ?`))bulk([...sel],to)},
+  obulk:()=>{const to=$('bst').value,n=sel.size;if(to==='reportee'){const ids=[...sel];askReport(`Reporter ${n} commande(s)`,0,'',(t,c)=>bulk(ids,to,{rappel:t},c))}else{const ids=[...sel];askCom(`Passer ${n} commande(s) en « ${stOf(to).l} » ?`,'Commentaire (facultatif)','','Changer le statut',c=>bulk(ids,to,{},c))}},
+  com:()=>commenter(id),
   report:()=>reporter(id),depot:()=>setStatus(id,'confirmee'),
-  ccreport:()=>{const o=orders.find(x=>x.id===ccCur);if(o)askReport(`Reporter #${o.num} · ${o.client}`,o.rappel,t=>ccAct('report',t))},ccdepot:()=>ccAct('depot'),
+  ccreport:()=>{const o=orders.find(x=>x.id===ccCur);if(o)askReport(`Reporter #${o.num} · ${o.client}`,o.rappel,$('cc_com').value.trim()||(o.statut==='reportee'?comOf(o):''),(t,c)=>ccAct('report',t,c))},ccdepot:()=>ccAct('depot'),
   open:()=>openForm(orders.find(o=>o.id===id)),more:()=>{ordLimit+=50;refresh()},
   ccpick:()=>{ccCur=id;drawCard();V.calls.fill()},ccok:()=>ccAct('ok'),ccno:()=>ccAct('no'),cccancel:()=>ccAct('cancel'),cclater:()=>ccAct('later'),
   ccnow:async()=>{const o=orders.find(x=>x.id===id);if(o){ccCur=id;await put('orders',{...structuredClone(o),rappel:0}).catch(fail);drawCard();V.calls.fill()}},
